@@ -1,8 +1,8 @@
 /* ============ Universo Sorriso Baiano ============ */
 :root{
-  --f-display:"Fraunces",Georgia,serif;
-  --f-corpo:"Instrument Sans",system-ui,-apple-system,Segoe UI,sans-serif;
-  --f-mao:"Caveat","Segoe Print",cursive;
+  --f-display:"Jost","Futura",system-ui,sans-serif;
+  --f-corpo:"Jost","Futura",system-ui,-apple-system,Segoe UI,sans-serif;
+  --f-mao:"Jost","Futura",system-ui,sans-serif;
   --ease:cubic-bezier(.22,.8,.18,1);
   --ease-voo:cubic-bezier(.65,0,.2,1);
   --raio:18px;
@@ -421,3 +421,32 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .rv{opacity:1;transform:none}
 }
+
+/* ===== Consultoria (dez/2026): uma família só, títulos em caixa alta, fundo com cara de Bahia e praia ===== */
+.titulo-palco{font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.95;font-variation-settings:normal}
+.titulo-palco em{font-style:normal;font-weight:800}
+h1,h2,h3,h2.grande{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+h2.grande{font-weight:800;line-height:.98}
+h2.grande em{font-style:normal;font-weight:800;color:var(--pop)}
+h3{font-weight:700}
+em{font-style:normal}
+blockquote,.citacao{font-style:normal;font-weight:500}
+/* areia com brilho de sol e linhas de maré */
+body{background-color:var(--bg);background-image:
+  radial-gradient(1200px 600px at 85% -10%,rgba(255,196,90,.28),rgba(255,196,90,0) 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'%3E%3Cpath d='M0 30 Q30 18 60 30 T120 30 T180 30 T240 30' fill='none' stroke='%23c99a52' stroke-opacity='.13' stroke-width='2'/%3E%3C/svg%3E");
+  background-attachment:fixed,scroll}
+:root{--bg:#f6e6c6;--bg2:#0f7f7a;--card:#fffaf0;--linha:#e6cfa6}
+/* faixa de fitinhas do Bonfim entre seções */
+.pratos-wrap::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
+  background:repeating-linear-gradient(90deg,#e8743b 0 40px,#1fa7a2 40px 80px,#f2c230 80px 120px,#8e2233 120px 160px,#2f6db5 160px 200px,#ffffff 200px 240px);opacity:.9}
+/* histórias no prato: mar turquesa com onda */
+.pratos-wrap{background:linear-gradient(180deg,#0f8f8a,#0b6b67) !important;color:#fff}
+.pratos-wrap::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:60px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C200 60 400 0 600 30 S1000 60 1200 30 V60 H0Z' fill='%23f6e6c6'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.pratos-wrap .rotulo,.pratos-wrap h2.grande,.pratos-wrap > p,.pratos-wrap .estreita > p{color:#fff}
+.pratos-wrap h2.grande em{color:#ffd166}
+.pratos-wrap p{color:rgba(255,255,255,.9)}
+.pratos-wrap .prato,.pratos-wrap article{color:var(--tinta)}
+.pratos-wrap .prato p,.pratos-wrap article p{color:var(--tinta2)}
+/* nossa história: pôr do sol */
