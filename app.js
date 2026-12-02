@@ -93,7 +93,7 @@
   /* mapa pré-colorido por hora: troca com crossfade (sem filtro recalculado a cada quadro) */
   const VARIANTE = { manha: "map-base-manha.svg", tarde: "map-base.svg", "por-do-sol": "map-base-por.svg", noite: "map-base-noite.svg" };
   const svgs = {};
-  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202b`).then((r) => r.text()));
+  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202c`).then((r) => r.text()));
   async function pintaMapa(h, imediato = false) {
     const txt = await svgDaHora(h);
     if (horaAtual !== h) return;
@@ -111,9 +111,9 @@
   async function carregaMapa() {
     const [, anim, luzes, meta] = await Promise.all([
       pintaMapa(horaAtual, true),
-      fetch("assets/map-anim.svg?v=20261202b").then((r) => r.text()),
-      fetch("assets/map-lights.svg?v=20261202b").then((r) => r.text()),
-      fetch("assets/map-meta.json?v=20261202b").then((r) => r.json()),
+      fetch("assets/map-anim.svg?v=20261202c").then((r) => r.text()),
+      fetch("assets/map-lights.svg?v=20261202c").then((r) => r.text()),
+      fetch("assets/map-meta.json?v=20261202c").then((r) => r.json()),
     ]);
     $("#mapaAnim").innerHTML = anim;
     $("#mapaLuzes").innerHTML = luzes;

@@ -601,6 +601,13 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
 
 /* ===== Consultoria (dez/2026): uma família só, títulos em caixa alta, fundo com cara de Bahia e praia ===== */
 .titulo-palco{font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.95;font-variation-settings:normal}
+/* o título do palco acompanha a altura da tela, para nunca subir por baixo do topo */
+@media (min-width:761px){
+  .titulo-palco{font-size:clamp(40px,min(6vw,10svh),84px)}
+  body:not([data-casa="universo"]) .titulo-palco,body[data-pagina] .titulo-palco{font-size:clamp(34px,min(5vw,8.2svh),76px)}
+  body[data-pagina] .palco-texto{max-width:min(560px,42vw)}
+  .palco-texto{max-height:calc(100% - var(--topo) - 40px)}
+}
 .titulo-palco em{font-style:normal;font-weight:800}
 h1,h2,h3,h2.grande{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.01em}
 h2.grande{font-weight:800;line-height:.98}
