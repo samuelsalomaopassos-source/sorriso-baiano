@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261201a">
+<link rel="stylesheet" href="styles.css?v=20261202a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Sorriso Baiano","foundingDate":"2013","address":{"@type":"PostalAddress","addressLocality":"Prado","addressRegion":"BA","addressCountry":"BR","streetAddress":"Praia de Guaratiba"},"sameAs":["https://www.instagram.com/restaurantesorrisobaiano/","https://www.instagram.com/sorrisobaianobeachclub/","https://www.instagram.com/sorrisobaianocafebistro/"]}
 </script>
@@ -58,6 +58,17 @@
         <div class="mapa-luzes" id="mapaLuzes" aria-hidden="true"></div>
         <div class="pinos" id="pinos"></div>
       </div>
+      <nav class="mapa-nav" id="mapaNav" aria-label="Passar de uma casa para outra">
+        <button type="button" class="seta" id="setaAnt" aria-label="Casa anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+        <span class="mapa-nav-meio" id="mapaNavMeio"></span>
+        <button type="button" class="seta" id="setaProx" aria-label="Próxima casa"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </nav>
+      <div class="mapa-zoom" role="group" aria-label="Controles do mapa">
+        <button type="button" data-zoom="1" aria-label="Aproximar">+</button>
+        <button type="button" data-zoom="-1" aria-label="Afastar">&minus;</button>
+        <button type="button" data-zoom="0" class="z-centro" aria-label="Voltar ao enquadramento"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      </div>
+      <button type="button" class="mapa-explorar" id="mapaExplorar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Passear pelo mapa</span></button>
     </div>
     <div class="hora" id="hora" role="group" aria-label="Ver Guaratiba em outra hora do dia">
       <span class="hora-agora" id="horaAgora"></span>

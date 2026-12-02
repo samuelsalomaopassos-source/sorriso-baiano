@@ -84,13 +84,13 @@
 
   /* ---------- mapa ---------- */
   const mapa = $("#mapa"), janela = $("#mapaJanela");
-  let META = null, camera = { s: 1, x: 0, y: 0 }, pan = { x: 0, y: 0 };
+  let foco = null, META = null, camera = { s: 1, x: 0, y: 0 }, pan = { x: 0, y: 0 };
   const movel = () => innerWidth < 760;
 
   /* mapa pré-colorido por hora: troca com crossfade (sem filtro recalculado a cada quadro) */
   const VARIANTE = { manha: "map-base-manha.svg", tarde: "map-base.svg", "por-do-sol": "map-base-por.svg", noite: "map-base-noite.svg" };
   const svgs = {};
-  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261122d`).then((r) => r.text()));
+  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202a`).then((r) => r.text()));
   async function pintaMapa(h, imediato = false) {
     const txt = await svgDaHora(h);
     if (horaAtual !== h) return;
@@ -108,9 +108,9 @@
   async function carregaMapa() {
     const [, anim, luzes, meta] = await Promise.all([
       pintaMapa(horaAtual, true),
-      fetch("assets/map-anim.svg?v=20261122d").then((r) => r.text()),
-      fetch("assets/map-lights.svg?v=20261122d").then((r) => r.text()),
-      fetch("assets/map-meta.json?v=20261122d").then((r) => r.json()),
+      fetch("assets/map-anim.svg?v=20261202a").then((r) => r.text()),
+      fetch("assets/map-lights.svg?v=20261202a").then((r) => r.text()),
+      fetch("assets/map-meta.json?v=20261202a").then((r) => r.json()),
     ]);
     $("#mapaAnim").innerHTML = anim;
     $("#mapaLuzes").innerHTML = luzes;
@@ -146,28 +146,122 @@
       fx = px / 100; fy = py / 100; ax = movel() ? 0.5 : 0.62; ay = movel() ? 0.55 : 0.5;
     }
     camera = { s, x: W * ax - fx * 1600 * s, y: H * ay - fy * 1100 * s };
+    foco = { x: W * ax, y: H * ay };
     pan = { x: 0, y: 0 };
     mapa.classList.toggle("sem-anim", imediato || reduz);
     if (!imediato && !reduz) { mapa.classList.add("voando"); clearTimeout(enquadra.t); enquadra.t = setTimeout(() => mapa.classList.remove("voando"), 1300); }
+    janela.classList.remove("movido");
     aplicaCamera();
     if (imediato) requestAnimationFrame(() => mapa.classList.remove("sem-anim"));
-    // pinos mantêm tamanho legível
-    mapa.style.setProperty("--inv", String((movel() ? 0.74 : 1) / s));
   }
   function aplicaCamera() {
     const W = janela.clientWidth, H = janela.clientHeight, w = 1600 * camera.s, h = 1100 * camera.s;
     let x = camera.x + pan.x, y = camera.y + pan.y;
-    if (w > W) x = Math.min(0, Math.max(W - w, x));
-    if (h > H) y = Math.min(0, Math.max(H - h, y));
+    // passeio livre: o mapa pode ir até a borda, com uma folga para não "sumir" da tela
+    const folga = Math.min(W, H) * 0.25;
+    if (w > W) x = Math.min(folga, Math.max(W - w - folga, x)); else x = Math.min(W - w + folga, Math.max(-folga, x));
+    if (h > H) y = Math.min(folga, Math.max(H - h - folga, y)); else y = Math.min(H - h + folga, Math.max(-folga, y));
+    pan = { x: x - camera.x, y: y - camera.y };
     mapa.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${camera.s.toFixed(4)})`;
+    mapa.style.setProperty("--inv", String((movel() ? 0.74 : 1) / camera.s));
   }
-  // arrastar o mapa (toque/mouse) quando ele é maior que a janela
+  // zoom em torno de um ponto da janela (cx, cy)
+  const limites = () => { const W = janela.clientWidth, H = janela.clientHeight; const caber = Math.min(W / 1600, H / 1100); return [caber * 0.85, Math.max(caber * 5, (W / 1600) * 4.5)]; };
+  function zoomEm(fator, cx, cy, suave = false) {
+    const [mn, mx] = limites();
+    const s0 = camera.s, s1 = Math.min(mx, Math.max(mn, s0 * fator));
+    if (s1 === s0) return;
+    const x0 = camera.x + pan.x, y0 = camera.y + pan.y;
+    const wx = (cx - x0) / s0, wy = (cy - y0) / s0;
+    camera = { s: s1, x: cx - wx * s1, y: cy - wy * s1 };
+    pan = { x: 0, y: 0 };
+    mapa.classList.toggle("sem-anim", !suave || reduz);
+    aplicaCamera();
+    marcaPasseio();
+  }
+  function marcaPasseio() { janela.classList.add("movido"); }
+  // modo passeio: no toque, o dedo passa a mover o mapa em vez de rolar a página
+  const btExplorar = $("#mapaExplorar");
+  function modoPasseio(on) {
+    janela.classList.toggle("explorando", on);
+    btExplorar.querySelector("span").textContent = on ? "Pronto" : "Passear pelo mapa";
+    btExplorar.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  btExplorar.addEventListener("click", () => modoPasseio(!janela.classList.contains("explorando")));
+  $$(".mapa-zoom button").forEach((b) => b.addEventListener("click", () => {
+    const z = +b.dataset.zoom, W = janela.clientWidth, H = janela.clientHeight;
+    if (z === 0) { janela.classList.remove("movido"); enquadra(rota().casa); return; }
+    const c = !janela.classList.contains("movido") && foco ? foco : { x: W / 2, y: H / 2 };
+    zoomEm(z > 0 ? 1.4 : 1 / 1.4, c.x, c.y, true);
+  }));
+  // arrastar com mouse sempre; com o dedo, no modo passeio (ou com dois dedos para o zoom)
   (() => {
-    let ini = null;
-    janela.addEventListener("pointerdown", (e) => { if (e.target.closest(".pino,#whale")) return; ini = { x: e.clientX - pan.x, y: e.clientY - pan.y }; mapa.classList.add("sem-anim"); });
-    addEventListener("pointermove", (e) => { if (!ini) return; pan = { x: e.clientX - ini.x, y: e.clientY - ini.y }; aplicaCamera(); });
-    addEventListener("pointerup", () => { if (ini) { ini = null; mapa.classList.remove("sem-anim"); } });
+    const dedos = new Map();
+    let ini = null, pinca = null, moveu = false;
+    const toqueLivre = (e) => e.pointerType === "mouse" || janela.classList.contains("explorando");
+    janela.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".pino,#whale,.mapa-nav,.mapa-zoom,.mapa-explorar")) return;
+      if (!toqueLivre(e)) return;
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moveu = false;
+      if (dedos.size === 1) ini = { x: e.clientX - pan.x, y: e.clientY - pan.y };
+      if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinca = Math.hypot(a.x - b.x, a.y - b.y); ini = null; }
+      mapa.classList.add("sem-anim");
+      janela.classList.add("arrastando");
+    });
+    addEventListener("pointermove", (e) => {
+      if (!dedos.has(e.pointerId)) return;
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (dedos.size === 2 && pinca) {
+        const [a, b] = [...dedos.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = janela.getBoundingClientRect();
+        zoomEm(d / pinca, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+        pinca = d; return;
+      }
+      if (!ini) return;
+      const nx = e.clientX - ini.x, ny = e.clientY - ini.y;
+      if (!moveu && Math.hypot(nx - pan.x, ny - pan.y) < 4) return;
+      moveu = true;
+      pan = { x: nx, y: ny }; aplicaCamera(); marcaPasseio();
+    });
+    const solta = (e) => {
+      if (!dedos.has(e.pointerId)) return;
+      dedos.delete(e.pointerId);
+      if (dedos.size < 2) pinca = null;
+      if (dedos.size === 1) { const [p] = [...dedos.values()]; ini = { x: p.x - pan.x, y: p.y - pan.y }; }
+      if (dedos.size === 0) { ini = null; mapa.classList.remove("sem-anim"); janela.classList.remove("arrastando"); }
+    };
+    addEventListener("pointerup", solta); addEventListener("pointercancel", solta);
+    // roda do mouse com Ctrl (ou pinça do trackpad) dá zoom sem atrapalhar a rolagem da página
+    janela.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey && !janela.classList.contains("explorando")) return;
+      e.preventDefault();
+      const r = janela.getBoundingClientRect();
+      zoomEm(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
   })();
+
+  /* setas: passar de uma casa para a próxima */
+  function atualizaSetas(casa) {
+    const nav = $("#mapaNav");
+    if (casa === "universo") { nav.hidden = true; return; }
+    nav.hidden = false;
+    const i = ORDEM.indexOf(casa), ant = ORDEM[(i + ORDEM.length - 1) % ORDEM.length], prox = ORDEM[(i + 1) % ORDEM.length];
+    const a = $("#setaAnt"), p = $("#setaProx");
+    a.dataset.ir = ant; p.dataset.ir = prox;
+    a.querySelector("span").textContent = D.casas[ant].nome; p.querySelector("span").textContent = D.casas[prox].nome;
+    a.style.setProperty("--pc", CORES[ant]); p.style.setProperty("--pc", CORES[prox]);
+    a.setAttribute("aria-label", "Ir para " + D.casas[ant].nomeCompleto); p.setAttribute("aria-label", "Ir para " + D.casas[prox].nomeCompleto);
+    $("#mapaNavMeio").innerHTML = ORDEM.map((id) => `<i class="${id === casa ? "on" : ""}" style="--pc:${CORES[id]}"></i>`).join("");
+  }
+  $$("#mapaNav .seta").forEach((b) => b.addEventListener("click", () => (location.hash = "#/" + b.dataset.ir)));
+  addEventListener("keydown", (e) => {
+    if (rota().casa === "universo" || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest("input,textarea,select,[contenteditable]") || !$("#folha").hidden) return;
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const r = $("#palco").getBoundingClientRect();
+    if (r.bottom < 80) return; // só quando o mapa está na tela
+    (e.key === "ArrowRight" ? $("#setaProx") : $("#setaAnt")).click();
+  });
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { ajustaAlturaMovel(); enquadra(rota().casa, true); }, 120); });
   function ajustaAlturaMovel() { document.documentElement.style.setProperty("--mh", movel() ? Math.round(innerWidth * (rota().casa === "universo" ? 0.88 : 0.8)) + "px" : "62vw"); }
 
@@ -436,6 +530,7 @@
     document.title = casa === "universo" ? "Sorriso Baiano · Restaurante, Beach Club e Café & Bistrô em Guaratiba, Prado–BA" : `${D.casas[casa].nomeCompleto} · Guaratiba, Prado–BA`;
     if (casa === "universo") vistaUniverso(); else vistaCasa(casa);
     barra(casa);
+    atualizaSetas(casa);
     ajustaAlturaMovel();
     if (mudou) { scrollTo({ top: 0, behavior: reduz ? "auto" : "smooth" }); setTimeout(() => enquadra(casa), 30); }
     revela();

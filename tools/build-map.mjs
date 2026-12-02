@@ -140,6 +140,66 @@ function table(x, y, z = 0, cloth = "#ffffff", umb = null) {
   add([x, y, z], `<g class="table">${out.join("")}</g>`);
 }
 
+
+// armação de praia: tenda de lona branca em pirâmide, 4 esteios de madeira, cortinas amarradas,
+// sofá baixo com almofadas, mesinha e lanterna (como as estruturas montadas na areia do Sorriso Baiano)
+function tenda(cx, cy, z = 0, L = 18, almofada = "#e8743b", { sofa = true } = {}) {
+  const h = L / 2, x0 = cx - h, y0 = cy - h, x1 = cx + h, y1 = cy + h;
+  const zt = z + 17, zap = zt + 9;
+  const out = [];
+  // tapete/esteira e base
+  out.push(slab({ x: x0 + 1, y: y0 + 1, w: L - 2, d: L - 2, r: 0 }, z, 0.8, "#eadcc3", { top: "#f1e6d1", lw: 0.4 }));
+  // esteios de trás primeiro
+  const postes = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]];
+  const post = ([px, py]) => cyl(px, py, 0.75, z, zt - z, "#8a6440", { steps: 8, lw: 0.4 });
+  out.push(post(postes[0]), post(postes[1]), post(postes[2]));
+  if (sofa) {
+    // sofá em L encostado no fundo + almofadas
+    out.push(slab({ x: x0 + 2, y: y0 + 2, w: L - 4, d: 5, r: 0.6 }, z + 0.8, 3, "#f4efe6", { lw: 0.4 }));
+    out.push(slab({ x: x0 + 2, y: y0 + 2, w: 5, d: L - 6, r: 0.6 }, z + 0.8, 3, "#f4efe6", { lw: 0.4 }));
+    out.push(slab({ x: x0 + 2, y: y0 + 2, w: L - 4, d: 2, r: 0.4 }, z + 3.8, 3.2, "#f4efe6", { lw: 0.4 }));
+    for (const [ax, ay] of [[x0 + 8, y0 + 4.5], [x0 + 13, y0 + 4.5], [x0 + 4.5, y0 + 10]]) out.push(slab({ x: ax - 1.6, y: ay - 1.2, w: 3.2, d: 2.4, r: 0.6 }, z + 3.8, 2.6, almofada, { lw: 0.35 }));
+    // mesinha de centro com lanterna
+    out.push(cyl(cx + 1.5, cy + 1.5, 2.6, z + 0.8, 2.6, "#9a7048", { steps: 12, lw: 0.4 }));
+    out.push(cyl(cx + 1.5, cy + 1.5, 0.9, z + 3.4, 1.8, "#f3d07a", { steps: 8, lw: 0.3 }));
+    const [lx, ly] = at([cx + 1.5, cy + 1.5, z + 4.6]);
+    lights.push(`<circle class="lantern" cx="${f(lx)}" cy="${f(ly)}" r="2.6"/>`);
+  }
+  out.push(post(postes[3]));
+  // cortinas amarradas nos esteios da frente (cai em forma de ampulheta)
+  const drape = (px, py, dx, dy) => {
+    const top0 = [px, py, zt], top1 = [px + dx * 5, py + dy * 5, zt];
+    const tie = [px + dx * 1.2, py + dy * 1.2, z + 8];
+    const bot0 = [px, py, z + 0.5], bot1 = [px + dx * 3.2, py + dy * 3.2, z + 0.5];
+    return flat([top0, top1, tie, bot1, bot0], "#fffdf7", `stroke="#d9cdb8" stroke-width=".4" opacity=".93"`)
+      + line(k.pathOf([at(tie), at([px + dx * 0.2, py + dy * 0.2, z + 8])]), "#c9a25e", 0.6);
+  };
+  out.push(drape(x1, y1, 0, -1), drape(x1, y1, -1, 0), drape(x1, y0, 0, 1), drape(x0, y1, 1, 0));
+  // telhado em pirâmide (faces ordenadas de trás para frente)
+  const ap = [cx, cy, zap];
+  const cant = [[x0 - 1, y0 - 1, zt], [x1 + 1, y0 - 1, zt], [x1 + 1, y1 + 1, zt], [x0 - 1, y1 + 1, zt]];
+  const faces = [0, 1, 2, 3].map((i) => {
+    const a = cant[i], b = cant[(i + 1) % 4];
+    const mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy;
+    const tone = [0.1, 0.0, 0.06, 0.16][i];
+    return { dd: mx + my, svg: flat([ap, a, b], mix("#fffaf2", "#7a5a3a", tone), `stroke="#3b2a1e" stroke-width=".5" stroke-opacity=".35" stroke-linejoin="round"`) };
+  }).sort((p, q) => p.dd - q.dd);
+  out.push(faces.map((q) => q.svg).join(""));
+  // babado (sanefa) de lona nas duas faces visíveis
+  const val = (a, b) => flat([a, b, [b[0], b[1], b[2] - 2.2], [a[0], a[1], a[2] - 2.2]], "#f6efe2", `stroke="#3b2a1e" stroke-width=".4" stroke-opacity=".3"`);
+  out.push(val(cant[1], cant[2]), val(cant[2], cant[3]));
+  // remate de madeira no topo
+  out.push(cyl(cx, cy, 0.7, zap - 0.4, 2.2, "#8a6440", { steps: 8, lw: 0.3 }));
+  add([x1, y1, z], `<g class="tenda">${out.join("")}</g>`);
+}
+
+// poste com lanterna (caminho iluminado)
+function lanterna(x, y, z = 0, h = 9) {
+  add([x, y, z], `<g>${cyl(x, y, 0.45, z, h, "#5a4030", { steps: 6, lw: 0.3 })}${slab({ x: x - 1.3, y: y - 1.3, w: 2.6, d: 2.6, r: 0.3 }, z + h, 3, "#f3d07a", { lw: 0.35, top: "#3b2a1e" })}</g>`);
+  const [lx, ly] = at([x, y, z + h + 1.6]);
+  lights.push(`<circle class="lantern" cx="${f(lx)}" cy="${f(ly)}" r="3"/>`);
+}
+
 function canoe(x, y, len = 30, wid = 7, col = "#2f6db5") {
   const ring = [];
   for (let i = 0; i <= 20; i++) { const t = i / 20; ring.push([x - len / 2 + len * t, y - Math.sin(Math.PI * t) * wid / 2]); }
@@ -304,6 +364,14 @@ const walk2 = [];
 for (let y = -36; y < -10; y += 5) walk2.push(slab({ x: -74, y, w: 10, d: 3.8, r: 0 }, ZS, 1.2, "#b58b5c", { lw: 0.45, top: "#c99d6b" }));
 add([-74, -40, ZS], `<g class="walkway">${walk2.join("")}</g>`);
 
+// armações na faixa de areia entre a passarela e o mar
+{
+  const cores = ["#1fa7a2", "#e8743b", "#2f6db5", "#e2a93b", "#1fa7a2"];
+  [-44, -18, 8, 34, 60].forEach((x, i) => tenda(x, -62, ZS, 18, cores[i]));
+  // caminho iluminado: lanternas dos dois lados da passarela
+  for (let x = WX0 + 4; x < WX1; x += 15) { lanterna(x, WY - 8, ZS); lanterna(x + 7, WY + 8, ZS); }
+}
+
 // ---------- CASA 2: Beach Club (na areia) ----------
 const B0 = { x: 140, y: -45 };
 (function beachClub() {
@@ -343,27 +411,14 @@ const B0 = { x: 140, y: -45 };
     add([deck.x + dx, deck.y + dy, zd], `<g>${cyl(deck.x + dx, deck.y + dy, 2.6, zd, 6, "#c9a25e", { steps: 12, lw: 0.5 })}</g>`);
     lights.push(`<circle class="lantern" cx="${f(sx)}" cy="${f(sy)}" r="3.4"/>`);
   }
-  // área de praia: ombrelones de palha + espreguiçadeiras
-  const umbs = [[B0.x - 62, B0.y - 22], [B0.x - 34, B0.y - 26], [B0.x - 6, B0.y - 26], [B0.x + 22, B0.y - 26], [B0.x + 50, B0.y - 24]];
-  umbs.forEach(([ux, uy], i) => { thatch(ux, uy, z, 15, 11); lounger(ux - 7, uy + 4, z, true, i % 2 ? "#f4efe6" : "#9cc3e6"); lounger(ux + 9, uy + 4, z, true, "#f4efe6"); });
-  // cabanas (lounges com cortina)
-  for (const [cx, cy] of [[B0.x + 74, B0.y + 10], [B0.x + 74, B0.y + 34]]) {
-    const cb = { x: cx - 9, y: cy - 9, w: 18, d: 18, r: 0 };
-    const cp = [];
-    cp.push(slab(k.insetPlan(cb, 2), z, 3, "#f4efe6"));
-    for (const [px, py] of [[cb.x, cb.y], [cb.x + 18, cb.y], [cb.x, cb.y + 18], [cb.x + 18, cb.y + 18]]) cp.push(cyl(px, py, 0.8, z, 20, "#7a5236", { steps: 6, lw: 0.4 }));
-    cp.push(slab(k.insetPlan(cb, -1), z + 20, 2, "#c9a25e"));
-    cp.push(slab(k.insetPlan(cb, 3), z + 22, 2, "#d6b26e"));
-    // cortina off-white
-    cp.push(flat([[cb.x + 18, cb.y, z + 20], [cb.x + 18, cb.y + 5, z + 20], [cb.x + 18, cb.y + 4, z + 2], [cb.x + 18, cb.y, z + 2]], "#fffaf0", 'opacity=".9"'));
-    cp.push(flat([[cb.x, cb.y + 18, z + 20], [cb.x + 5, cb.y + 18, z + 20], [cb.x + 4, cb.y + 18, z + 2], [cb.x, cb.y + 18, z + 2]], "#fffaf0", 'opacity=".9"'));
-    add([cb.x + 18, cb.y + 18, z], `<g class="cabana">${cp.join("")}</g>`);
-  }
+  // cabanas de tenda branca na areia ao lado do deck (praia • cabanas e lounges)
+  const cores = ["#e8743b", "#2f6db5", "#1fa7a2", "#e2a93b"];
+  [[B0.x + 66, B0.y - 8], [B0.x + 92, B0.y - 8], [B0.x + 66, B0.y + 18], [B0.x + 92, B0.y + 18]].forEach(([tx, ty], i) => tenda(tx, ty, z, 18, cores[i]));
   // passarela até o mar
   const pier = [];
   for (let y = B0.y - 30; y > COAST - 4; y -= 5) pier.push(slab({ x: B0.x - 5, y: y - 3.8, w: 10, d: 3.8, r: 0 }, z, 1.2, "#b58b5c", { lw: 0.45, top: "#c99d6b" }));
   add([B0.x - 5, COAST, z], `<g class="walkway">${pier.join("")}</g>`);
-  canoe(B0.x + 92, B0.y - 26, 30, 7);
+  canoe(B0.x + 84, B0.y - 30, 30, 7);
   meta["beach-club"] = { anchor: at([B0.x, B0.y, zd + 48]), focus: at([B0.x, B0.y - 10, zd]) };
 })();
 palm(B0.x - 74, B0.y + 40, 54, [-4, -6], 0.7);

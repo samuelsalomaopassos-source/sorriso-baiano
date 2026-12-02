@@ -387,6 +387,34 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
   .insta{grid-template-columns:1fr 1fr}
   .rodape-grade{grid-template-columns:1fr 1fr}
 }
+
+/* navegação do mapa: setas entre as casas, zoom e passeio livre */
+.mapa-janela{cursor:grab}
+.mapa-janela.arrastando{cursor:grabbing}
+.mapa-janela.explorando{touch-action:none}
+.mapa-nav{position:absolute;z-index:7;right:clamp(14px,3vw,36px);bottom:clamp(26px,6vh,70px);display:flex;align-items:center;gap:6px;padding:6px;border-radius:99px;
+  background:color-mix(in srgb,#fffaf2 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 34px -14px rgba(30,20,10,.55);cursor:auto}
+.mapa-nav[hidden]{display:none}
+.mapa-nav .seta{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--tinta,#2b2118);font:600 14px/1 var(--f-corpo);padding:10px 14px;border-radius:99px;cursor:pointer;transition:background .25s,color .25s}
+.mapa-nav .seta svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
+.mapa-nav .seta:hover,.mapa-nav .seta:focus-visible{background:var(--pc);color:#fff;outline:none}
+#setaAnt:hover svg{transform:translateX(-3px)}#setaProx:hover svg{transform:translateX(3px)}
+.mapa-nav-meio{display:flex;gap:6px;padding:0 4px}
+.mapa-nav-meio i{width:7px;height:7px;border-radius:50%;background:var(--pc);opacity:.3;transition:opacity .3s,transform .3s}
+.mapa-nav-meio i.on{opacity:1;transform:scale(1.35)}
+.mapa-zoom{position:absolute;z-index:7;right:clamp(14px,3vw,36px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:16px;
+  background:color-mix(in srgb,#fffaf2 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 26px -12px rgba(30,20,10,.5);cursor:auto}
+.mapa-zoom button{width:36px;height:36px;border:0;border-radius:12px;background:transparent;color:var(--tinta,#2b2118);font:500 22px/1 var(--f-corpo);cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.mapa-zoom button:hover,.mapa-zoom button:focus-visible{background:rgba(43,33,24,.08);outline:none}
+.mapa-zoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mapa-zoom .z-centro{opacity:.35;pointer-events:none;transition:opacity .3s}
+.mapa-janela.movido .mapa-zoom .z-centro{opacity:1;pointer-events:auto}
+.mapa-explorar{display:none;position:absolute;z-index:7;left:12px;top:12px;align-items:center;gap:7px;border:0;padding:9px 14px;border-radius:99px;
+  background:color-mix(in srgb,#fffaf2 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 26px -12px rgba(30,20,10,.5);font:600 13px/1 var(--f-corpo);color:var(--tinta,#2b2118);cursor:pointer}
+.mapa-explorar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mapa-janela.explorando .mapa-explorar{background:var(--cor,#1fa7a2);color:#fff}
+@media (pointer:coarse){.mapa-explorar{display:flex}}
+
 @media (max-width:760px){
   .volta-shopping{top:calc(var(--topo) + 10px);bottom:auto;left:12px;padding:9px 14px;font-size:13px}
   :root{--topo:60px}
@@ -407,6 +435,11 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
   .pino{font-size:14px;padding:6px 12px 6px 6px}
   .pino-tb{width:28px;height:28px}
   .pino small{display:none}
+  .mapa-nav{left:50%;right:auto;bottom:10px;transform:translateX(-50%);gap:2px;padding:4px}
+  .mapa-nav .seta{padding:9px 10px;font-size:13px;gap:5px;white-space:nowrap}
+  .mapa-zoom{right:10px;top:12px;transform:none}
+  .mapa-zoom button{width:32px;height:32px;font-size:20px}
+  .mapa-explorar{left:10px;top:12px}
   .casa-card{flex-direction:column}
   .casa-card .cc-topo{width:auto;min-height:170px}
   .insta{grid-template-columns:1fr}
