@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261202a">
+<link rel="stylesheet" href="styles.css?v=20261202b">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Sorriso Baiano","foundingDate":"2013","address":{"@type":"PostalAddress","addressLocality":"Prado","addressRegion":"BA","addressCountry":"BR","streetAddress":"Praia de Guaratiba"},"sameAs":["https://www.instagram.com/restaurantesorrisobaiano/","https://www.instagram.com/sorrisobaianobeachclub/","https://www.instagram.com/sorrisobaianocafebistro/"]}
 </script>
@@ -34,12 +34,16 @@
     <span class="marca-baiana" data-baiana="mini"></span>
     <span class="marca-texto"><span class="marca-nome">Sorriso Baiano</span><span class="marca-sub" id="marcaSub">universo</span></span>
   </a>
-  <nav class="menu" aria-label="Casas">
+  <nav class="menu" id="menu" aria-label="Menu">
     <a href="#/cafe-bistro" data-link="cafe-bistro"><i class="dot"></i>Café &amp; Bistrô</a>
     <a href="#/restaurante" data-link="restaurante"><i class="dot"></i>Restaurante</a>
     <a href="#/beach-club" data-link="beach-club"><i class="dot"></i>Beach Club</a>
+    <span class="menu-sep" aria-hidden="true"></span>
+    <a href="#/eventos" data-link="eventos">Eventos</a>
+    <a href="#/fotos" data-link="fotos">Fotos</a>
   </nav>
   <button class="btn btn-reservar" data-reservar type="button">Reservar</button>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 </header>
 
 <main id="conteudo">
@@ -91,14 +95,14 @@
   <div class="folha-corpo" role="dialog" aria-modal="true" aria-labelledby="folhaTitulo">
     <button class="folha-x" data-fechar type="button" aria-label="Fechar">×</button>
     <h2 id="folhaTitulo">Onde vai ser?</h2>
-    <p class="folha-sub">Escolha a casa e fale direto com a equipe.</p>
+    <p class="folha-sub">Escolha a casa e fale direto com a equipe no WhatsApp.</p>
     <div class="folha-lista" id="folhaLista"></div>
   </div>
 </div>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261202a"></script>
-<script src="app.js?v=20261202a"></script>
+<script src="data.js?v=20261202b"></script>
+<script src="app.js?v=20261202b"></script>
 </body>
 </html>

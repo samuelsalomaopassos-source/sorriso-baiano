@@ -21,7 +21,7 @@ window.SB = {
       onde: "Shopping Guaratiba",
       mapa: "https://www.google.com/maps/search/?api=1&query=Shopping+Guaratiba+Prado+BA",
       instagram: "sorrisobaianocafebistro",
-      reserva: { tipo: "instagram", alvo: "sorrisobaianocafebistro" },
+      reserva: { tipo: "whatsapp", alvo: "5573999314391" },
       horario: [
         ["Café da manhã e brunch", "até 19h"],
         ["Massas, petiscos e sanduíches", "a partir das 19h"],
@@ -95,7 +95,7 @@ window.SB = {
       onde: "Praia de Guaratiba",
       mapa: "https://www.google.com/maps/search/?api=1&query=Restaurante+Sorriso+Baiano+Guaratiba+Prado+BA",
       instagram: "restaurantesorrisobaiano",
-      reserva: { tipo: "instagram", alvo: "restaurantesorrisobaiano" },
+      reserva: { tipo: "whatsapp", alvo: "5573999314391" },
       horario: [
         ["Segunda a domingo", "9h às 17h"],
         ["Quarta-feira", "fechado"],
@@ -128,7 +128,7 @@ window.SB = {
       onde: "Na areia da Praia de Guaratiba",
       mapa: "https://www.google.com/maps/search/?api=1&query=Sorriso+Baiano+Beach+Club+Guaratiba+Prado+BA",
       instagram: "sorrisobaianobeachclub",
-      reserva: { tipo: "whatsapp", alvo: "5573999314391", alvo2: "5573998248376" },
+      reserva: { tipo: "whatsapp", alvo: "5573999314391" },
       horario: [
         ["Dias de praia", "consulte a agenda"],
         ["Eventos e luaus", "veja a programação"],
@@ -197,6 +197,27 @@ window.SB = {
       resumo: "Todo ano, cada casa leva um prato com uma história. Título de Melhor Atendimento desde a primeira participação.",
       cta: "Ver os pratos",
     },
+  ],
+
+  // Fotos dos eventos: cada evento ganha uma galeria do fotógrafo.
+  // Na versão oficial, entram pela planilha (aba "fotos": evento | data | casa | link | fotografo).
+  // Link direto para mandar aos convidados: site/#/fotos/<id> (o botão "Copiar link" monta para você).
+  galerias: [
+    { nome: "Luau Bahia Mia · 2ª edição", data: "2026-11-21", casa: "beach-club", fotografo: "Fotógrafo do evento", link: "" },
+    { nome: "20º Festival Gastronômico de Prado", data: "2026-10-17", casa: "restaurante", fotografo: "Fotógrafo do evento", link: "" },
+    { nome: "Luau Bahia Mia · 1ª edição", data: "2026-09-26", casa: "beach-club", fotografo: "Fotógrafo do evento", link: "" },
+    { nome: "La Dolce Vita Baiana", data: "2026-08-15", casa: "cafe-bistro", fotografo: "Fotógrafo do evento", link: "" },
+  ],
+
+  // Monte seu evento: opções do atendimento exclusivo (a mensagem chega pronta no WhatsApp)
+  montaEvento: [
+    { id: "ocasiao", titulo: "Qual é a ocasião?", rotulo: "Ocasião", ops: ["Aniversário", "Casamento ou mini wedding", "Noivado ou pedido", "Confraternização de empresa", "Formatura", "Chá revelação ou batizado", "Outra celebração"] },
+    { id: "casa", titulo: "Em qual casa?", rotulo: "Casa", casas: true, ops: ["Beach Club", "Restaurante", "Café & Bistrô", "Me ajudem a escolher"] },
+    { id: "quando", titulo: "Quando vai ser?", rotulo: "Quando", data: true, ops: ["Almoço", "Pôr do sol", "Noite"] },
+    { id: "pessoas", titulo: "Quantos convidados?", rotulo: "Convidados", ops: ["Até 20", "20 a 50", "50 a 100", "100 a 200", "Mais de 200"] },
+    { id: "comida", titulo: "Como vai ser a comida?", rotulo: "Gastronomia", ops: ["Coquetel volante", "Jantar servido à mesa", "Buffet baiano-mediterrâneo", "Petiscos, pizzas e sushis", "Quero sugestões do chef"] },
+    { id: "bebida", titulo: "E para beber?", rotulo: "Bebidas", multi: true, ops: ["Open bar de drinks autorais", "Cervejas e refrigerantes", "Vinhos e espumantes", "Sem álcool", "Quero sugestões"] },
+    { id: "extras", titulo: "Algo mais para ficar inesquecível?", rotulo: "Extras", multi: true, ops: ["Música ao vivo", "DJ", "Decoração temática", "Bolo e doces", "Fotógrafo", "Espaço só para nós", "Cabanas na areia", "Mesa posta especial"] },
   ],
 
   historia: [

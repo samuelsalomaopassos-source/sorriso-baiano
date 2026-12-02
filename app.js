@@ -5,6 +5,9 @@
     // Versão oficial: cole aqui o link CSV publicado da planilha Google (Arquivo > Compartilhar > Publicar na Web > CSV).
     // Colunas: casa | secao | turno | item | descricao | preco
     planilhaCsv: "",
+    // Aba "fotos" publicada como CSV. Colunas: evento | data (AAAA-MM-DD) | casa | link | fotografo
+    galeriasCsv: "",
+    whatsapp: "5573999314391",
     reveillon: "2026-12-31T21:00:00-03:00",
   };
   const D = window.SB;
@@ -90,7 +93,7 @@
   /* mapa pré-colorido por hora: troca com crossfade (sem filtro recalculado a cada quadro) */
   const VARIANTE = { manha: "map-base-manha.svg", tarde: "map-base.svg", "por-do-sol": "map-base-por.svg", noite: "map-base-noite.svg" };
   const svgs = {};
-  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202a`).then((r) => r.text()));
+  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202b`).then((r) => r.text()));
   async function pintaMapa(h, imediato = false) {
     const txt = await svgDaHora(h);
     if (horaAtual !== h) return;
@@ -108,9 +111,9 @@
   async function carregaMapa() {
     const [, anim, luzes, meta] = await Promise.all([
       pintaMapa(horaAtual, true),
-      fetch("assets/map-anim.svg?v=20261202a").then((r) => r.text()),
-      fetch("assets/map-lights.svg?v=20261202a").then((r) => r.text()),
-      fetch("assets/map-meta.json?v=20261202a").then((r) => r.json()),
+      fetch("assets/map-anim.svg?v=20261202b").then((r) => r.text()),
+      fetch("assets/map-lights.svg?v=20261202b").then((r) => r.text()),
+      fetch("assets/map-meta.json?v=20261202b").then((r) => r.json()),
     ]);
     $("#mapaAnim").innerHTML = anim;
     $("#mapaLuzes").innerHTML = luzes;
@@ -281,8 +284,8 @@
       return `<a class="folha-op" style="--pc:${CORES[id]}" href="${linkReserva(id)}" target="_blank" rel="noopener noreferrer">
         <span class="o-tb">${baiana({ corpo: false, fixa: id })}</span>
         <span><b>${c.nome}</b><span>${c.onde} · ${c.momento}</span></span>
-        <em>${wa ? "WhatsApp →" : "Direct →"}</em></a>`;
-    }).join("");
+        <em>WhatsApp →</em></a>`;
+    }).join("") + `<a class="folha-evento" href="#/eventos" data-fechar>Vai fazer um evento ou festa? <b>Monte o seu aqui →</b></a>`;
     $("#folha").hidden = false;
     $(".folha-x").focus();
   }
@@ -358,6 +361,21 @@
       <div class="agenda">${ag.map(eventoCard).join("")}</div>
     </section>
 
+    <section class="secao estreita" id="celebre" style="padding-top:0">
+      <p class="rotulo rv">Celebre com a gente</p>
+      <h2 class="grande rv">A sua festa, <em>no nosso universo.</em></h2>
+      <div class="celebre">
+        <a class="celebre-card rv" href="#/eventos" style="--pc:#e8743b">
+          <span class="ce-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21h14M7 21V10l5-6 5 6v11M10 21v-5h4v5"/></svg></span>
+          <span class="ce-txt"><small>Atendimento exclusivo</small><b>Monte o seu evento</b><span>Aniversário, casamento, confraternização: escolha a casa, o cardápio e os detalhes, e fale direto com a equipe.</span></span>
+          <span class="ce-ir">Montar agora →</span></a>
+        <a class="celebre-card rv" href="#/fotos" style="--pc:#1fa7a2">
+          <span class="ce-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></span>
+          <span class="ce-txt"><small>Depois da festa</small><b>Fotos dos eventos</b><span>Esteve num evento nosso? As fotos do fotógrafo ficam aqui, separadas por evento.</span></span>
+          <span class="ce-ir">Ver as fotos →</span></a>
+      </div>
+    </section>
+
     <div class="listra" aria-hidden="true"></div>
     <section class="secao estreita" id="historia">
       <div class="historia">
@@ -382,13 +400,188 @@
     iniciaContagem();
   }
 
+
+  /* ---------- evento exclusivo: monte seu evento ---------- */
+  const NOME_CASA = { "Beach Club": "beach-club", "Restaurante": "restaurante", "Café & Bistrô": "cafe-bistro" };
+  const escolhas = {}; // sobrevive à troca de página dentro da visita
+  function vistaEventos() {
+    $("#palcoTexto").innerHTML = `
+      <p class="sobretitulo">Atendimento exclusivo</p>
+      <h1 class="titulo-palco">Seu evento.<br><em>Do seu jeito.</em></h1>
+      <p class="lead">Aniversários, casamentos, confraternizações e festas nas três casas. Monte o seu em poucos toques e a nossa equipe continua com você no WhatsApp.</p>
+      <div class="palco-acoes"><a class="btn" href="#montar">Montar meu evento</a><a class="btn btn-claro" href="#/fotos">Fotos dos eventos</a></div>`;
+    const passos = D.montaEvento;
+    const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const chip = (p, op) => {
+      const id = NOME_CASA[op];
+      const sel = p.multi ? (escolhas[p.id] || []).includes(op) : escolhas[p.id] === op;
+      return `<button type="button" class="chip${id ? " chip-casa" : ""}" data-passo="${p.id}" data-op="${esc(op)}" aria-pressed="${sel}" ${id ? `style="--pc:${CORES[id]}"` : ""}>${id ? `<span class="o-tb">${baiana({ corpo: false, fixa: id })}</span><span><b>${op}</b><small>${D.casas[id].onde}</small></span>` : op}</button>`;
+    };
+    $("#vista").innerHTML = `
+    <div class="listra" aria-hidden="true"></div>
+    <section class="secao montador-wrap" id="montar">
+      <div class="montador">
+        <div class="mv-passos">
+          <p class="rotulo rv">Monte seu evento</p>
+          <h2 class="grande rv">Conte como você <em>imagina.</em></h2>
+          <p class="texto rv">Escolha o que fizer sentido para você. O que ficar em aberto, a gente decide junto. No final, a mensagem chega pronta no WhatsApp da equipe.</p>
+          <ol class="mv-lista">
+            ${passos.map((p, i) => `<li class="mv-passo rv" data-p="${p.id}">
+              <div class="mv-cab"><span class="mv-n">${String(i + 1).padStart(2, "0")}</span><h3>${p.titulo}</h3>${p.multi ? `<span class="mv-dica">pode escolher mais de um</span>` : ""}</div>
+              ${p.data ? `<label class="mv-data"><span>Data</span><input type="date" id="mvData" min="${hoje}" value="${esc(escolhas.data || "")}"></label>` : ""}
+              <div class="chips${p.casas ? " chips-casas" : ""}">${p.ops.map((op) => chip(p, op)).join("")}</div>
+            </li>`).join("")}
+            <li class="mv-passo rv" data-p="contato">
+              <div class="mv-cab"><span class="mv-n">${String(passos.length + 1).padStart(2, "0")}</span><h3>Para quem é o atendimento?</h3></div>
+              <div class="mv-campos">
+                <label><span>Seu nome</span><input type="text" id="mvNome" autocomplete="name" maxlength="60" placeholder="Como podemos te chamar?" value="${esc(escolhas.nome || "")}"></label>
+                <label><span>Algum detalhe especial? <small>(opcional)</small></span><textarea id="mvObs" rows="3" maxlength="400" placeholder="Tema, restrições alimentares, uma surpresa...">${esc(escolhas.obs || "")}</textarea></label>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <aside class="mv-resumo" id="mvResumo" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section class="secao estreita" style="padding-top:0">
+      <div class="celebre-faixa rv">
+        <div><p class="rotulo">Depois da festa</p><h3>As fotos do seu evento ficam aqui no site.</h3><p>O fotógrafo entrega e os seus convidados encontram tudo em um só lugar.</p></div>
+        <a class="btn btn-claro" href="#/fotos">Ver as fotos dos eventos →</a>
+      </div>
+    </section>`;
+
+    const desenha = () => {
+      const casaId = NOME_CASA[escolhas.casa] || null;
+      const linhas = passos.map((p) => {
+        let v = p.multi ? (escolhas[p.id] || []).join(", ") : escolhas[p.id];
+        if (p.data) v = [escolhas.data ? new Date(escolhas.data + "T12:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "long", year: "numeric" }) : "", escolhas.quando].filter(Boolean).join(" · ");
+        return [p.rotulo, v];
+      });
+      const feitos = linhas.filter(([, v]) => v).length + (escolhas.nome ? 1 : 0), total = passos.length + 1;
+      const falta = [!escolhas.ocasiao && "a ocasião", !escolhas.nome && "seu nome"].filter(Boolean);
+      $("#mvResumo").style.setProperty("--pc", casaId ? CORES[casaId] : "var(--cor)");
+      $("#mvResumo").innerHTML = `
+        <div class="mv-convite">
+          <div class="mv-topo"><span class="mv-tb">${baiana({ corpo: false, fixa: casaId || "universo" })}</span><div><small>Seu evento no</small><b>${casaId ? D.casas[casaId].nomeCompleto : "Sorriso Baiano"}</b></div></div>
+          <div class="mv-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitos}"><i style="width:${(feitos / total) * 100}%"></i></div>
+          <p class="mv-cont">${feitos === total ? "Tudo pronto. É só enviar." : `${feitos} de ${total} escolhas`}</p>
+          <dl>${linhas.map(([r, v]) => `<div class="${v ? "ok" : ""}"><dt>${r}</dt><dd>${v ? esc(v) : "a combinar"}</dd></div>`).join("")}
+            ${escolhas.nome ? `<div class="ok"><dt>Nome</dt><dd>${esc(escolhas.nome)}</dd></div>` : ""}</dl>
+          <button class="btn mv-enviar" type="button" id="mvEnviar" ${falta.length ? 'aria-disabled="true"' : ""}>Enviar pelo WhatsApp ${icoWa}</button>
+          <p class="mv-nota">${falta.length ? `Falta só ${falta.join(" e ")}.` : "A mensagem abre pronta no WhatsApp. Você revisa e envia."}</p>
+        </div>`;
+      $("#mvEnviar").addEventListener("click", enviar);
+      const be = $("#barraEnviar"); if (be) be.classList.toggle("pronto", !falta.length);
+    };
+    const mensagem = () => {
+      const L = ["Olá! Vim pelo site do Sorriso Baiano e quero agendar um *atendimento exclusivo* para o meu evento.", ""];
+      for (const p of passos) {
+        let v = p.multi ? (escolhas[p.id] || []).join(", ") : escolhas[p.id];
+        if (p.data) v = [escolhas.data ? escolhas.data.split("-").reverse().join("/") : "", escolhas.quando].filter(Boolean).join(" · ");
+        if (v) L.push(`*${p.rotulo}:* ${v}`);
+      }
+      if (escolhas.obs) L.push(`*Detalhes:* ${escolhas.obs}`);
+      L.push("", `Meu nome é ${escolhas.nome}. Podemos conversar?`);
+      return L.join("\n");
+    };
+    function enviar() {
+      if (!escolhas.ocasiao || !escolhas.nome) {
+        const alvo = !escolhas.ocasiao ? $('[data-p="ocasiao"]') : $("#mvNome");
+        alvo.scrollIntoView({ behavior: reduz ? "auto" : "smooth", block: "center" });
+        if (alvo.focus) setTimeout(() => alvo.focus({ preventScroll: true }), 400);
+        $(!escolhas.ocasiao ? '[data-p="ocasiao"]' : '[data-p="contato"]').classList.add("chama");
+        setTimeout(() => $$(".mv-passo.chama").forEach((x) => x.classList.remove("chama")), 1600);
+        return;
+      }
+      window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagem())}`, "_blank", "noopener");
+    }
+    $$("#montar .chip").forEach((b) => b.addEventListener("click", () => {
+      const p = passos.find((x) => x.id === b.dataset.passo), op = b.dataset.op;
+      if (p.multi) {
+        const l = escolhas[p.id] ||= [];
+        const i = l.indexOf(op); if (i < 0) l.push(op); else l.splice(i, 1);
+        b.setAttribute("aria-pressed", String(i < 0));
+      } else {
+        escolhas[p.id] = escolhas[p.id] === op ? undefined : op;
+        $$(`#montar .chip[data-passo="${p.id}"]`).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.op === escolhas[p.id])));
+        if (p.casas) { const id = NOME_CASA[escolhas.casa]; if (id) enquadra(id); else enquadra("universo"); }
+      }
+      desenha();
+    }));
+    $("#mvData").addEventListener("change", (e) => { escolhas.data = e.target.value; desenha(); });
+    $("#mvNome").addEventListener("input", (e) => { escolhas.nome = e.target.value.trim(); desenha(); });
+    $("#mvObs").addEventListener("input", (e) => { escolhas.obs = e.target.value.trim(); desenha(); });
+    desenha();
+  }
+
+  /* ---------- fotos dos eventos ---------- */
+  const slug = (g) => (g.nome + " " + g.data).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const dataBR = (d) => new Date(d + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  function vistaFotos(sub) {
+    const gal = [...(D.galerias || [])].sort((a, b) => b.data.localeCompare(a.data));
+    const minha = sub ? gal.find((g) => slug(g) === sub) : null;
+    $("#palcoTexto").innerHTML = minha ? `
+      <p class="sobretitulo">${D.casas[minha.casa]?.nomeCompleto || "Sorriso Baiano"} · ${dataBR(minha.data)}</p>
+      <h1 class="titulo-palco">Suas fotos<br><em>chegaram.</em></h1>
+      <p class="lead">As fotos do ${esc(minha.nome)} estão prontas. Aproveite e dê uma volta pelo mapa: as três casas ficam a poucos passos.</p>
+      <div class="palco-acoes"><a class="btn" href="#galerias">Ver minhas fotos</a><a class="btn btn-claro" href="#/">Conhecer as casas</a></div>` : `
+      <p class="sobretitulo">Fotos dos eventos</p>
+      <h1 class="titulo-palco">Cada festa,<br><em>uma memória.</em></h1>
+      <p class="lead">Todo evento no Sorriso Baiano tem fotógrafo. Encontre o seu aqui e aproveite para conhecer as nossas casas.</p>
+      <div class="palco-acoes"><a class="btn" href="#galerias">Encontrar meu evento</a><a class="btn btn-claro" href="#/eventos">Fazer meu evento</a></div>`;
+    const card = (g, grande = false) => {
+      const c = D.casas[g.casa] || D.casas["beach-club"], id = D.casas[g.casa] ? g.casa : "beach-club";
+      const [a, m, d] = g.data.split("-");
+      const mes = new Date(g.data + "T12:00").toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+      return `<article class="galeria${grande ? " grande" : ""} rv" style="--pc:${CORES[id]}" data-busca="${esc((g.nome + " " + dataBR(g.data) + " " + c.nome).toLowerCase())}">
+        <div class="g-capa"><div class="g-data"><b>${d}</b><span>${mes}</span><small>${a}</small></div><span class="g-tb">${baiana({ corpo: false, fixa: id })}</span><svg class="g-camera" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></div>
+        <div class="g-corpo"><span class="g-casa"><i></i>${c.nome}</span><h3>${esc(g.nome)}</h3><p>${dataBR(g.data)}${g.fotografo ? ` · Fotos: ${esc(g.fotografo)}` : ""}</p>
+          <div class="g-acoes"><a class="btn" ${g.link ? `href="${esc(g.link)}" target="_blank" rel="noopener noreferrer"` : `href="#" data-sem-link`}>Ver as fotos <span aria-hidden="true">↗</span></a>
+          <button class="g-copiar" type="button" data-copiar="${slug(g)}" aria-label="Copiar o link desta galeria"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar link</span></button></div>
+        </div></article>`;
+    };
+    $("#vista").innerHTML = `
+    <div class="listra" aria-hidden="true"></div>
+    <section class="secao estreita" id="galerias">
+      ${minha ? `<p class="rotulo rv">Seu evento</p><div class="g-minha">${card(minha, true)}</div>` : ""}
+      <p class="rotulo rv">${minha ? "Outros eventos" : "Galerias"}</p>
+      <h2 class="grande rv">${minha ? "Mais noites <em>para lembrar.</em>" : "Encontre <em>o seu evento.</em>"}</h2>
+      <label class="g-busca rv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="gBusca" placeholder="Busque pelo nome, data ou casa" aria-label="Buscar evento"></label>
+      <div class="galerias" id="galeriasLista">${gal.filter((g) => g !== minha).map((g) => card(g)).join("")}</div>
+      <p class="g-vazio" id="gVazio" hidden>Nenhum evento com esse nome ainda. As fotos costumam chegar alguns dias depois da festa.</p>
+    </section>
+
+    <section class="secao estreita" style="padding-top:0">
+      <p class="rotulo rv">Enquanto você está aqui</p>
+      <h2 class="grande rv">Conheça <em>as três casas.</em></h2>
+      <div class="outras tres">${ORDEM.map((o) => { const oc = D.casas[o]; return `<a class="outra rv" href="#/${o}" style="--pc:${CORES[o]}"><span class="o-tb">${baiana({ corpo: false, fixa: o })}</span><span><small>${oc.onde} · ${oc.momento}</small><b>${oc.nomeCompleto}</b></span></a>`; }).join("")}</div>
+      <div class="celebre-faixa rv" style="margin-top:28px">
+        <div><p class="rotulo">Atendimento exclusivo</p><h3>Que tal o próximo evento ser o seu?</h3><p>Monte em poucos toques e fale direto com a equipe.</p></div>
+        <a class="btn" href="#/eventos">Montar meu evento →</a>
+      </div>
+    </section>`;
+    $("#gBusca").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      let n = 0;
+      $$("#galeriasLista .galeria").forEach((g) => { const ok = g.dataset.busca.normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q); g.hidden = !ok; n += ok; });
+      $("#gVazio").hidden = n > 0;
+    });
+    $$("[data-sem-link]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); avisa("<b>Prévia.</b> Aqui abre a galeria do fotógrafo. A equipe coloca o link de cada evento pela planilha."); }));
+    $$("[data-copiar]").forEach((b) => b.addEventListener("click", async () => {
+      const url = location.origin + location.pathname + "#/fotos/" + b.dataset.copiar;
+      try { await navigator.clipboard.writeText(url); avisa("<b>Link copiado.</b> É só colar no WhatsApp dos convidados."); }
+      catch (_) { avisa(`Copie o link: <b>${esc(url)}</b>`); }
+    }));
+  }
+
   function vistaCasa(id) {
     const c = D.casas[id], idx = ORDEM.indexOf(id);
     $("#palcoTexto").innerHTML = `
       <p class="sobretitulo">${c.rotulo}</p>
       <h1 class="titulo-palco">${c.nome === "Café & Bistrô" ? `Café <em>&amp; Bistrô</em>` : c.nome === "Beach Club" ? `Beach <em>Club</em>` : `<em>Restaurante</em>`}</h1>
       <p class="lead">${c.tagline}</p>
-      <div class="palco-acoes"><button class="btn" type="button" data-reservar="${id}">Reservar ${c.reserva.tipo === "whatsapp" ? icoWa : ""}</button><a class="btn btn-claro" href="#cardapio">Cardápio</a></div>`;
+      <div class="palco-acoes"><button class="btn" type="button" data-reservar="${id}">Reservar ${icoWa}</button><a class="btn btn-claro" href="#cardapio">Cardápio</a></div>`;
 
     const turnos = [...new Set(c.cardapio.map((s) => s.turno))];
     const eventos = D.eventos.filter((e) => e.casa === id);
@@ -411,7 +604,7 @@
             <div><dt>${c.onde}</dt><dd><a href="${c.mapa}" target="_blank" rel="noopener noreferrer">Abrir no mapa</a></dd></div>
             <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/${c.instagram}/" target="_blank" rel="noopener noreferrer">@${c.instagram}</a></dd></div>
           </dl>
-          <div class="casa-acoes"><a class="btn" href="${linkReserva(id)}" target="_blank" rel="noopener noreferrer">${c.reserva.tipo === "whatsapp" ? "Reservar no WhatsApp " + icoWa : "Reservar pelo Direct"}</a></div>
+          <div class="casa-acoes"><a class="btn" href="${linkReserva(id)}" target="_blank" rel="noopener noreferrer">Reservar no WhatsApp ${icoWa}</a></div>
         </aside>
       </div>
     </section>
@@ -490,9 +683,9 @@
   function rodape() {
     $("#rodape").innerHTML = `<div class="rodape-grade">
       <div><div class="r-marca">Sorriso <em>Baiano</em></div><p style="color:#bdb3a2;max-width:30ch">${D.marca.essencia}. Praia de Guaratiba, Prado–BA, desde ${D.marca.desde}.</p><div class="r-it" id="rodapeSaudacao" tabindex="0">Dolce far niente.</div></div>
-      <div><h4>As casas</h4><ul>${ORDEM.map((id) => `<li><a href="#/${id}">${D.casas[id].nomeCompleto}</a></li>`).join("")}</ul></div>
-      <div><h4>Instagram</h4><ul>${ORDEM.map((id) => `<li><a href="https://www.instagram.com/${D.casas[id].instagram}/" target="_blank" rel="noopener noreferrer">@${D.casas[id].instagram}</a></li>`).join("")}<li><a href="https://www.instagram.com/grupoguaratiba/" target="_blank" rel="noopener noreferrer">@grupoguaratiba</a></li></ul></div>
-      <div><h4>Reservas</h4><ul><li><a href="${linkReserva("beach-club")}" target="_blank" rel="noopener noreferrer">Beach Club · (73) 99931-4391</a></li><li><a href="https://wa.me/5573998248376" target="_blank" rel="noopener noreferrer">Beach Club · (73) 99824-8376</a></li><li><button class="btn btn-claro" style="margin-top:8px;color:#e9dfcf" type="button" data-reservar>Escolher a casa</button></li></ul></div>
+      <div><h4>As casas</h4><ul>${ORDEM.map((id) => `<li><a href="#/${id}">${D.casas[id].nomeCompleto}</a></li>`).join("")}<li><a href="#/eventos">Evento exclusivo</a></li><li><a href="#/fotos">Fotos dos eventos</a></li></ul></div>
+      <div><h4>Instagram</h4><ul>${ORDEM.map((id) => `<li><a href="https://www.instagram.com/${D.casas[id].instagram}/" target="_blank" rel="noopener noreferrer">@${D.casas[id].instagram}</a></li>`).join("")}</ul></div>
+      <div><h4>Reservas</h4><ul><li><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp · (73) 99931-4391</a></li><li>As três casas, um só número</li><li><button class="btn btn-claro" style="margin-top:8px;color:#e9dfcf" type="button" data-reservar>Escolher a casa</button></li></ul></div>
     </div>
     <div class="rodape-fim"><span>© ${new Date().getFullYear()} Universo Sorriso Baiano · Guaratiba, Prado–BA</span><span>Site por OFFSET studio</span></div>`;
     $("#rodapeSaudacao").addEventListener("click", () => avisa("<b>Dolce far niente</b> — a doçura de não fazer nada. Em Guaratiba, a gente leva isso a sério."));
@@ -505,7 +698,12 @@
     if (!b) { b = document.createElement("div"); b.className = "barra-mobile"; document.body.appendChild(b); }
     b.innerHTML = id === "universo"
       ? `<a class="btn btn-claro" href="#casas">As casas</a><button class="btn" type="button" data-reservar>Reservar</button>`
+      : id === "eventos"
+      ? `<a class="btn btn-claro" href="#montar">Montar</a><button class="btn" type="button" id="barraEnviar">Enviar ${icoWa}</button>`
+      : id === "fotos"
+      ? `<a class="btn btn-claro" href="#/">Conhecer as casas</a><a class="btn" href="#/eventos">Fazer meu evento</a>`
       : `<a class="btn btn-claro" href="#cardapio">Cardápio</a><button class="btn" type="button" data-reservar="${id}">Reservar</button>`;
+    $("#barraEnviar")?.addEventListener("click", () => $("#mvEnviar")?.click());
   }
 
   /* ---------- revelar ---------- */
@@ -513,23 +711,32 @@
   const revela = () => $$(".rv:not(.on)").forEach((el) => rio.observe(el));
 
   /* ---------- rotas ---------- */
+  const PAGINAS = { eventos: "eventos", fotos: "fotos" };
   function rota() {
     const h = location.hash.replace(/^#\/?/, "");
-    return { casa: D.casas[h] ? h : "universo", ancora: D.casas[h] || h === "" ? null : h };
+    const [p, sub] = h.split("/");
+    if (PAGINAS[p]) return { casa: "universo", pagina: p, sub: sub ? decodeURIComponent(sub) : null, ancora: null };
+    return { casa: D.casas[h] ? h : "universo", pagina: null, ancora: D.casas[h] || h === "" ? null : h };
   }
   let atual = null;
   function navega() {
-    const { casa, ancora } = rota();
+    const { casa, ancora, pagina, sub } = rota();
     if (ancora && atual) { const el = document.getElementById(ancora); if (el) el.scrollIntoView({ behavior: reduz ? "auto" : "smooth" }); return; }
-    const mudou = casa !== atual;
-    atual = casa;
+    const chave = pagina ? pagina + (sub ? "/" + sub : "") : casa;
+    const mudou = chave !== atual;
+    atual = chave;
     document.body.dataset.casa = casa;
-    $("#marcaSub").textContent = casa === "universo" ? "universo" : D.casas[casa].nome.toLowerCase();
-    $$(".menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.link === casa));
+    if (pagina) document.body.dataset.pagina = pagina; else delete document.body.dataset.pagina;
+    $("#topo").classList.remove("aberto");
+    $("#marcaSub").textContent = pagina === "eventos" ? "eventos" : pagina === "fotos" ? "fotos" : casa === "universo" ? "universo" : D.casas[casa].nome.toLowerCase();
+    $$(".menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.link === (pagina || casa)));
     $$(".baiana").forEach((b) => { b.classList.remove("troca"); void b.getBoundingClientRect(); b.classList.add("troca"); });
-    document.title = casa === "universo" ? "Sorriso Baiano · Restaurante, Beach Club e Café & Bistrô em Guaratiba, Prado–BA" : `${D.casas[casa].nomeCompleto} · Guaratiba, Prado–BA`;
-    if (casa === "universo") vistaUniverso(); else vistaCasa(casa);
-    barra(casa);
+    document.title = pagina === "eventos" ? "Evento exclusivo · Sorriso Baiano · Guaratiba, Prado–BA"
+      : pagina === "fotos" ? "Fotos dos eventos · Sorriso Baiano · Guaratiba, Prado–BA"
+      : casa === "universo" ? "Sorriso Baiano · Restaurante, Beach Club e Café & Bistrô em Guaratiba, Prado–BA" : `${D.casas[casa].nomeCompleto} · Guaratiba, Prado–BA`;
+    if (pagina === "eventos") vistaEventos(); else if (pagina === "fotos") vistaFotos(sub);
+    else if (casa === "universo") vistaUniverso(); else vistaCasa(casa);
+    barra(pagina || casa);
     atualizaSetas(casa);
     ajustaAlturaMovel();
     if (mudou) { scrollTo({ top: 0, behavior: reduz ? "auto" : "smooth" }); setTimeout(() => enquadra(casa), 30); }
@@ -545,6 +752,13 @@
     const el = document.getElementById(h.slice(1));
     if (el) { e.preventDefault(); el.scrollIntoView({ behavior: reduz ? "auto" : "smooth" }); }
   });
+
+  /* ---------- menu do celular ---------- */
+  $("#menuBtn").addEventListener("click", () => {
+    const ab = $("#topo").classList.toggle("aberto");
+    $("#menuBtn").setAttribute("aria-expanded", String(ab));
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#topo")) $("#topo").classList.remove("aberto"); });
 
   /* ---------- topo sólido ao rolar ---------- */
   const topo = $("#topo");
@@ -567,12 +781,23 @@
     } catch (e) { console.warn("Planilha indisponível, usando o cardápio local.", e); }
   }
 
+  async function carregaGalerias() {
+    if (!CONFIG.galeriasCsv) return;
+    try {
+      const txt = await (await fetch(CONFIG.galeriasCsv)).text();
+      const linhas = txt.trim().split(/\r?\n/).slice(1).map((l) => l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((c) => c.replace(/^"|"$/g, "").trim()));
+      const g = linhas.filter(([nome, data, , link]) => nome && /^\d{4}-\d{2}-\d{2}$/.test(data) && /^https:\/\//.test(link || ""))
+        .map(([nome, data, casa, link, fotografo]) => ({ nome, data, casa: D.casas[casa] ? casa : "beach-club", link, fotografo }));
+      if (g.length) D.galerias = g;
+    } catch (e) { console.warn("Planilha de fotos indisponível, usando a lista local.", e); }
+  }
+
   /* ---------- início ---------- */
   $$("[data-baiana]").forEach((el) => (el.innerHTML = baiana({ corpo: false })));
   aplicaHora(horaReal());
   rodape();
   addEventListener("hashchange", navega);
-  carregaPlanilha().then(() => { navega(); solido(); carregaMapa(); });
+  Promise.all([carregaPlanilha(), carregaGalerias()]).then(() => { navega(); solido(); carregaMapa(); });
 
   // quem chega pelo site do Shopping Guaratiba ganha um atalho de volta para a varanda
   try {
