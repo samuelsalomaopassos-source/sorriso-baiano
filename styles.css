@@ -641,76 +641,57 @@ body{background-color:var(--bg);background-image:
 .pratos-wrap .prato p,.pratos-wrap article p{color:var(--tinta2)}
 /* nossa história: pôr do sol */
 
-/* ============ abertura: pôr do sol em Guaratiba ============ */
-.intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0c1626;--hz:56%;--sol:min(40vw,30svh,270px);
-  transition:transform 1.25s cubic-bezier(.7,0,.2,1);animation:introSeguranca 0s 10s forwards}
+/* ============ abertura: o turbante se enrola ============ */
+.intro{position:fixed;inset:0;z-index:9999;overflow:hidden;animation:introSeguranca 0s 10s forwards}
 html.intro-on body{overflow:hidden}
-.intro-ceu{position:absolute;inset:0 0 calc(100% - var(--hz))}
-.intro-ceu i{position:absolute;inset:0}
-.ic-noite{background:linear-gradient(#0b1324 0%,#16284a 55%,#2a3f66 100%)}
-.ic-por{opacity:0;background:linear-gradient(#1d2a55 0%,#6b3f78 30%,#d4636a 58%,#f4a15d 82%,#ffd59a 100%);animation:introPor 2.6s .3s cubic-bezier(.4,0,.2,1) forwards}
-.ic-brilho{opacity:0;background:radial-gradient(60% 55% at 50% 100%,rgba(255,214,150,.75),rgba(255,214,150,0) 70%);animation:introPor 2.2s .9s ease forwards}
-.intro-sol{position:absolute;left:50%;top:var(--hz);width:var(--sol);aspect-ratio:1;border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 50% 45%,#fff3cf 0%,#ffd27a 45%,#f59a4a 100%);box-shadow:0 0 60px 18px rgba(255,190,110,.55),0 0 160px 60px rgba(255,150,90,.25);
-  transform:translate(-50%,-175%);opacity:0;animation:introSolDesce 2.3s .1s cubic-bezier(.33,0,.15,1) forwards}
-.intro-mar{position:absolute;left:0;right:0;top:var(--hz);bottom:0;background:linear-gradient(#123049 0%,#0a1c2e 60%,#07121f 100%);overflow:hidden}
-.intro-mar::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,214,150,.8),transparent);opacity:0;animation:introPor 1.6s 1s ease forwards}
-.im-reflexo{position:absolute;left:50%;top:0;width:min(34vw,240px);height:70%;transform:translateX(-50%);opacity:0;
-  background:repeating-linear-gradient(180deg,rgba(255,190,110,.75) 0 3px,transparent 3px 9px);-webkit-mask:radial-gradient(50% 100% at 50% 0,#000 20%,transparent 100%);mask:radial-gradient(50% 100% at 50% 0,#000 20%,transparent 100%);
-  animation:introPor 2s 1.2s ease forwards,introBrilhoMar 2.4s 1.2s ease-in-out infinite alternate}
-.im-ondas{position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(180deg,transparent 0 14px,rgba(255,255,255,.06) 14px 15px)}
-.intro-nome{position:absolute;left:0;right:0;top:calc(var(--hz) + clamp(26px,5svh,56px));text-align:center;color:#fff4e2;padding:0 16px;z-index:2}
-.intro-nome h2{margin:0;font:800 clamp(38px,9.5vw,104px)/.95 var(--f-display,"Jost",sans-serif);text-transform:uppercase;letter-spacing:.02em;text-shadow:0 6px 40px rgba(0,0,0,.25)}
-.intro-nome h2 .l{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(10px);animation:introLetra .9s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(.9s + var(--i) * 50ms)}
+.intro-lado{position:absolute;top:0;bottom:0;width:50.5%;background:#f6ecdb;transition:transform 1.1s cubic-bezier(.76,0,.24,1);
+  background-image:radial-gradient(120% 90% at 50% 45%,#fbf4e7 0%,#f6ecdb 55%,#efdfc4 100%)}
+.intro-lado.esq{left:0;background-position:0 0;background-size:200% 100%}
+.intro-lado.dir{right:0;background-position:100% 0;background-size:200% 100%}
+/* a borda do tecido: as três cores das casas */
+.intro-lado::after{content:"";position:absolute;top:0;bottom:0;width:30px;opacity:0;transition:opacity .3s;
+  background:linear-gradient(90deg,#7d1e2c 0 10px,#22b0aa 10px 20px,#ec7a3f 20px 30px)}
+.intro-lado.esq::after{right:0}
+.intro-lado.dir::after{left:0;transform:scaleX(-1)}
+.intro.sai .intro-lado::after{opacity:1}
+.intro.sai .intro-lado.esq{transform:translateX(-102%)}
+.intro.sai .intro-lado.dir{transform:translateX(102%)}
+.intro-cena{position:absolute;inset:0;transition:opacity .35s ease,transform .6s ease}
+.intro.sai .intro-cena{opacity:0;transform:scale(.96)}
+.intro-svg{position:absolute;inset:0;width:100%;height:100%}
+.fita path{stroke-dasharray:1;stroke-dashoffset:1;animation:introFita 1.35s cubic-bezier(.55,.05,.2,1) forwards}
+.fita-a path{animation-delay:.15s}.fita-b path{animation-delay:.35s}.fita-c path{animation-delay:.55s}
+.fita{transform-origin:510px 330px;animation:introAperta .7s 1.6s cubic-bezier(.6,0,.4,1) forwards}
+.intro-baiana-g{opacity:0;transform-origin:500px 400px;transform:scale(.92);animation:introBaiana .9s 1.65s cubic-bezier(.22,1,.36,1) forwards}
+.intro-baiana .tb1,.intro-baiana .tb2,.intro-baiana .tb3{transition:fill .6s ease}
+.intro-nome{position:absolute;left:0;right:0;top:calc(50% + clamp(96px,15svh,150px));text-align:center;color:#2b2118;padding:0 16px}
+.intro-nome h2{margin:0;font:800 clamp(34px,7.5vw,84px)/.95 var(--f-display,"Jost",sans-serif);text-transform:uppercase;letter-spacing:.02em}
 .intro-nome h2 .pal{display:inline-block;white-space:nowrap}
-.intro-nome h2 .esp{display:inline}
-.intro-nome p{margin:16px 0 0;font:500 13px/1 var(--f-corpo,"Jost",sans-serif);letter-spacing:.38em;text-transform:uppercase;opacity:0;animation:introSome 1s 3.4s ease forwards}
-.intro-pular{position:absolute;right:16px;bottom:max(18px,env(safe-area-inset-bottom));border:0;background:rgba(255,255,255,.08);color:rgba(255,244,226,.7);font:500 13px/1 var(--f-corpo,"Jost",sans-serif);letter-spacing:.12em;padding:10px 16px;border-radius:99px;cursor:pointer;opacity:0;animation:introSome .6s 1.2s ease forwards}
-
-/* a baiana do logo em silhueta dentro do sol; o turbante acende nas cores das três casas */
-.intro-baiana{position:absolute;left:23%;bottom:-2%;width:58%;height:auto;opacity:0;transform:translateY(12%);transition:opacity 1s ease,transform 1.2s cubic-bezier(.22,1,.36,1)}
-.intro-sol.sil .intro-baiana{opacity:1;transform:none}
-.intro-baiana *{fill:#2a171d!important;stroke:#2a171d!important;transition:fill .55s ease,stroke .55s ease}
-.intro-baiana .brinco{fill:none!important;stroke:#f3c66f!important;stroke-width:3px}
-.intro-baiana.acende .tb1{fill:var(--tb1)!important;stroke:none!important}
-.intro-baiana.acende .tb2{fill:var(--tb2)!important;stroke:none!important}
-.intro-baiana.acende .tb3{fill:var(--tb3)!important;stroke:none!important}
-.intro-baiana.acende .camada{fill:rgba(255,255,255,.14)!important;stroke:none!important}
-.intro-baiana.acende .sombra{fill:rgba(0,0,0,.16)!important;stroke:none!important}
-.intro-baiana.acende .dobra *{fill:none!important;stroke:rgba(255,255,255,.28)!important}
-.intro-casas{list-style:none;margin:20px 0 0;padding:0;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;font:600 clamp(13px,1.6vw,17px)/1 var(--f-corpo,"Jost",sans-serif);letter-spacing:.14em;text-transform:uppercase}
-.intro-casas li{display:flex;align-items:center;gap:9px;opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .6s cubic-bezier(.22,1,.36,1)}
-.intro-casas li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c);transition:box-shadow .6s}
-.intro-casas li[data-c="cafe-bistro"]{--c:#c8394d}
-.intro-casas li[data-c="restaurante"]{--c:#22b0aa}
-.intro-casas li[data-c="beach-club"]{--c:#ec7a3f}
-.intro-casas li.on{opacity:1;transform:none}
-.intro-casas li.agora{color:var(--c)}
-.intro-casas li.agora::before{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
-.intro-listra{position:absolute;left:0;right:0;bottom:0;height:14px;transform:scaleX(0);transform-origin:0 50%;
-  background:repeating-linear-gradient(90deg,#2f6db5 0 22px,#fff 22px 44px);transition:transform 1s cubic-bezier(.65,0,.35,1)}
-.intro.fecha .intro-listra{transform:scaleX(1)}
-.intro-pular{bottom:max(28px,calc(env(safe-area-inset-bottom) + 18px))}
-/* a câmera desce do céu até o mapa */
-.intro.sai{transform:translateY(-100%);pointer-events:none}
-html.intro-sai .palco{animation:introPalco 1.3s cubic-bezier(.2,.7,.2,1) both}
+.intro-nome h2 .l{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(8px);animation:introLetra .8s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(1.95s + var(--i) * 40ms)}
+.intro-casas{list-style:none;margin:18px 0 0;padding:0;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;font:600 clamp(12px,1.5vw,16px)/1 var(--f-corpo,"Jost",sans-serif);letter-spacing:.16em;text-transform:uppercase;color:#5b4a3b}
+.intro-casas li{display:flex;align-items:center;gap:9px;opacity:0;transform:translateY(10px);animation:introSobe .6s cubic-bezier(.22,1,.36,1) forwards}
+.intro-casas li:nth-child(1){animation-delay:2.45s}.intro-casas li:nth-child(2){animation-delay:2.6s}.intro-casas li:nth-child(3){animation-delay:2.75s}
+.intro-casas li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.intro-casas li[data-c="cafe-bistro"]{--c:#7d1e2c}.intro-casas li[data-c="restaurante"]{--c:#22b0aa}.intro-casas li[data-c="beach-club"]{--c:#ec7a3f}
+.intro-pular{position:absolute;right:16px;bottom:max(18px,env(safe-area-inset-bottom));border:0;background:rgba(43,33,24,.07);color:#5b4a3b;font:500 13px/1 var(--f-corpo,"Jost",sans-serif);letter-spacing:.12em;padding:10px 16px;border-radius:99px;cursor:pointer;opacity:0;animation:introSome .6s 1s ease forwards}
+.intro.sai .intro-pular{opacity:0!important;transition:opacity .2s}
+html.intro-sai .palco{animation:introPalco 1.2s cubic-bezier(.2,.7,.2,1) both}
 html.intro-fim .palco-texto>*{animation:introSobe .9s cubic-bezier(.22,1,.36,1) both}
 html.intro-fim .palco-texto>*:nth-child(2){animation-delay:.08s}
 html.intro-fim .palco-texto>*:nth-child(3){animation-delay:.16s}
 html.intro-fim .palco-texto>*:nth-child(4){animation-delay:.24s}
-/* quem já viu nesta visita: só um respiro */
 html.intro-visto .intro *{animation-duration:.01s!important;animation-delay:0s!important}
-@keyframes introPor{to{opacity:1}}
-@keyframes introSolDesce{0%{opacity:0;transform:translate(-50%,-175%)}18%{opacity:1}100%{opacity:1;transform:translate(-50%,-106%)}}
-@keyframes introBrilhoMar{from{filter:brightness(.85)}to{filter:brightness(1.15)}}
+@keyframes introFita{to{stroke-dashoffset:0}}
+@keyframes introAperta{to{transform:scale(.55) rotate(-25deg);opacity:0}}
+@keyframes introBaiana{to{opacity:1;transform:none}}
 @keyframes introLetra{to{opacity:1;transform:none;filter:none}}
 @keyframes introSome{to{opacity:1}}
 @keyframes introSobe{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes introPalco{from{transform:translateY(-6%) scale(1.06)}to{transform:none}}
+@keyframes introPalco{from{transform:scale(1.05)}to{transform:none}}
 @keyframes introSeguranca{to{visibility:hidden;pointer-events:none}}
 @media (prefers-reduced-motion:reduce){
   .intro *{animation-duration:.01s!important;animation-delay:0s!important}
-  .intro{transition:opacity .5s ease}
-  .intro.sai{transform:none;opacity:0}
+  .intro-lado{transition:opacity .5s ease}
+  .intro.sai .intro-lado{transform:none;opacity:0}
   html.intro-sai .palco,html.intro-fim .palco-texto>*{animation:none}
 }

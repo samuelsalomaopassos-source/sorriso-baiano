@@ -1,5 +1,5 @@
-/* Abertura do Sorriso Baiano: pôr do sol em Guaratiba.
-   O sol desce sobre o mar, o céu esquenta, o nome surge letra a letra e a câmera desce do céu até o mapa.
+/* Abertura do Sorriso Baiano: o turbante se enrola.
+   Três faixas de tecido (as três casas) entram, se enrolam e viram o turbante da baiana; o nome surge e o tecido abre para os lados.
    Espera o mapa carregar (evento "sb:mapa"); quem já viu nesta visita recebe só um respiro; toque em "Pular" encerra. */
 (function () {
   "use strict";
@@ -23,29 +23,13 @@
     }).join('<span class="esp"> </span>');
   }
 
-  // a baiana do logo aparece em silhueta no sol e o turbante acende nas cores de cada casa
-  var sol = document.getElementById("introSol"), baiana = document.getElementById("introBaiana");
-  var TB = {
-    "cafe-bistro": ["#7d1e2c", "#e2a93b", "#e2a93b"],
-    "restaurante": ["#22b0aa", "#12827d", "#0f6f6b"],
-    "beach-club": ["#ec7a3f", "#2f6db5", "#c95a24"],
-    "universo": ["#1fa7a2", "#e8743b", "#8e2233"],
-  };
-  function veste(id) {
-    if (!baiana) return;
-    baiana.classList.add("acende");
-    baiana.style.setProperty("--tb1", TB[id][0]); baiana.style.setProperty("--tb2", TB[id][1]); baiana.style.setProperty("--tb3", TB[id][2]);
-    [].forEach.call(intro.querySelectorAll(".intro-casas li"), function (li) {
-      if (li.dataset.c === id) li.classList.add("on", "agora"); else li.classList.remove("agora");
-    });
-  }
-  var roteiro = [[1500, function () { sol && sol.classList.add("sil"); }],
-    [2050, function () { veste("cafe-bistro"); }], [2600, function () { veste("restaurante"); }], [3150, function () { veste("beach-club"); }],
-    [3700, function () { veste("universo"); intro.classList.add("fecha"); }]];
-  if (visto || reduz) { if (sol) sol.classList.add("sil"); veste("universo"); [].forEach.call(intro.querySelectorAll(".intro-casas li"), function (li) { li.classList.add("on"); }); }
-  else roteiro.forEach(function (r) { setTimeout(r[1], r[0]); });
+  // o turbante passa pelas cores das três casas enquanto os nomes entram, e termina nas cores da marca
+  var baiana = document.getElementById("introBaiana");
+  var TB = [["#7d1e2c", "#e2a93b", "#e2a93b"], ["#22b0aa", "#12827d", "#0f6f6b"], ["#ec7a3f", "#2f6db5", "#c95a24"], ["#1fa7a2", "#e8743b", "#8e2233"]];
+  function veste(c) { if (baiana) { baiana.style.setProperty("--tb1", c[0]); baiana.style.setProperty("--tb2", c[1]); baiana.style.setProperty("--tb3", c[2]); } }
+  if (!visto && !reduz) [2450, 2600, 2750, 3150].forEach(function (t, k) { setTimeout(function () { veste(TB[k]); }, t); });
 
-  var inicio = Date.now(), minimo = visto ? 350 : reduz ? 900 : 4300, limite = visto ? 3000 : 8000;
+  var inicio = Date.now(), minimo = visto ? 350 : reduz ? 900 : 3700, limite = visto ? 3000 : 8000;
   var mapa = false, saiu = false;
   addEventListener("sb:mapa", function () { mapa = true; tenta(); }, { once: true });
   setTimeout(tenta, minimo);
