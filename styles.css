@@ -139,7 +139,7 @@ body[data-hora="noite"] .mapa-luzes{opacity:1}
 .pino::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:#fffaf2;transform:translateX(-50%) rotate(45deg);border-radius:2px;z-index:-1}
 .pino-tb{width:36px;height:36px;border-radius:50%;background:#fff8ec;box-shadow:inset 0 0 0 2.5px var(--pc);display:grid;place-items:center;flex:none;position:relative}
 .pino-tb{overflow:hidden}
-.pino-tb svg{grid-area:1/1;width:100%;height:100%;margin-top:3px}
+.pino-tb svg{grid-area:1/1;width:100%;height:100%;border-radius:50%}
 .pino-tb .anel{grid-area:1/1}
 .pino small{display:block;font:500 11px/1 var(--f-corpo);letter-spacing:.14em;text-transform:uppercase;color:#7a6e62;margin-top:4px}
 .pino .anel{position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--pc);opacity:0;animation:anel 2.6s ease-out infinite}

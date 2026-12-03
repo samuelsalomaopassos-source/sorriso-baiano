@@ -37,11 +37,11 @@
   };
   PALETAS.universo = PALETAS["cafe-bistro"];
   let boN = 0;
-  function baiana({ corpo = true, fixa = null, cls = "" } = {}) {
+  function baiana({ corpo = true, fixa = null, cls = "", retrato = false } = {}) {
     const id = "bo" + (++boN), troca = (s) => s.replace(/id="(b[A-Z]\w*)"/g, `id="${id}$1"`).replace(/url\(#(b[A-Z]\w*)\)/g, `url(#${id}$1)`);
     const p = fixa ? PALETAS[fixa] : null;
     const st = p ? ` style="${["bt1", "bt2", "bt3", "bf1", "bf2", "bf3", "bf4"].map((k, i) => `--${k}:${p[i]}`).join(";")}"` : "";
-    const vb = corpo ? "86 57 87 145" : "84 55 92 94";
+    const vb = retrato ? "67 47 124 124" : corpo ? "86 57 87 145" : "84 55 92 94";
     const fundo = BO_PARTES.map(([, d]) => `<path d="${d}"/>`).join("");
     const formas = BO_PARTES.map(([c, d, f]) => `<path class="${c}" d="${d}" fill="${f}" fill-rule="evenodd"/>`).join("");
     return `<svg class="baiana ${corpo ? "" : "mini"} ${cls}" viewBox="${vb}" aria-hidden="true"${st}><defs>${troca(BO_DEFS)}</defs><g class="bo-fundo">${fundo}</g>${troca(formas)}</svg>`;
@@ -110,7 +110,7 @@
     $("#pinos").innerHTML = ORDEM.map((id) => {
       const c = D.casas[id], [x, y] = META[id].anchor;
       return `<button class="pino" type="button" data-ir="${id}" style="left:${x}%;top:${y}%;--pc:${CORES[id]}" aria-label="Entrar no ${c.nomeCompleto}">
-        <span class="pino-tb"><span class="anel"></span>${baiana({ corpo: false, fixa: id })}</span><span>${c.nome}<small>${c.momento}</small></span></button>`;
+        <span class="pino-tb"><span class="anel"></span>${baiana({ corpo: false, fixa: id, retrato: true })}</span><span>${c.nome}<small>${c.momento}</small></span></button>`;
     }).join("");
     $$(".pino").forEach((p) => p.addEventListener("click", () => (location.hash = "#/" + p.dataset.ir)));
     // baleia — detalhe escondido
