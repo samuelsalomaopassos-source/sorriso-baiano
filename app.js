@@ -93,7 +93,7 @@
   /* mapa pré-colorido por hora: troca com crossfade (sem filtro recalculado a cada quadro) */
   const VARIANTE = { manha: "map-base-manha.svg", tarde: "map-base.svg", "por-do-sol": "map-base-por.svg", noite: "map-base-noite.svg" };
   const svgs = {};
-  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202c`).then((r) => r.text()));
+  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202d`).then((r) => r.text()));
   async function pintaMapa(h, imediato = false) {
     const txt = await svgDaHora(h);
     if (horaAtual !== h) return;
@@ -111,9 +111,9 @@
   async function carregaMapa() {
     const [, anim, luzes, meta] = await Promise.all([
       pintaMapa(horaAtual, true),
-      fetch("assets/map-anim.svg?v=20261202c").then((r) => r.text()),
-      fetch("assets/map-lights.svg?v=20261202c").then((r) => r.text()),
-      fetch("assets/map-meta.json?v=20261202c").then((r) => r.json()),
+      fetch("assets/map-anim.svg?v=20261202d").then((r) => r.text()),
+      fetch("assets/map-lights.svg?v=20261202d").then((r) => r.text()),
+      fetch("assets/map-meta.json?v=20261202d").then((r) => r.json()),
     ]);
     $("#mapaAnim").innerHTML = anim;
     $("#mapaLuzes").innerHTML = luzes;
@@ -165,9 +165,14 @@
     if (w > W) x = Math.min(folga, Math.max(W - w - folga, x)); else x = Math.min(W - w + folga, Math.max(-folga, x));
     if (h > H) y = Math.min(folga, Math.max(H - h - folga, y)); else y = Math.min(H - h + folga, Math.max(-folga, y));
     pan = { x: x - camera.x, y: y - camera.y };
-    mapa.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${camera.s.toFixed(4)})`;
-    mapa.style.setProperty("--inv", String((movel() ? 0.74 : 1) / camera.s));
+    mapa.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${camera.s.toFixed(4)})`;
+    const inv = ((movel() ? 0.74 : 1) / camera.s).toFixed(4);
+    if (inv !== ultimoInv) { ultimoInv = inv; mapa.style.setProperty("--inv", inv); }
   }
+  let ultimoInv = "";
+  // durante o arrasto, desenha no máximo uma vez por quadro
+  let quadro = 0;
+  const aplicaNoQuadro = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; aplicaCamera(); }); };
   // zoom em torno de um ponto da janela (cx, cy)
   const limites = () => { const W = janela.clientWidth, H = janela.clientHeight; const caber = Math.min(W / 1600, H / 1100); return [caber * 0.85, Math.max(caber * 5, (W / 1600) * 4.5)]; };
   function zoomEm(fator, cx, cy, suave = false) {
@@ -201,7 +206,7 @@
   (() => {
     const dedos = new Map();
     let ini = null, pinca = null, moveu = false;
-    const toqueLivre = (e) => e.pointerType === "mouse" || janela.classList.contains("explorando");
+    const toqueLivre = () => true; // no toque, o navegador fica com a rolagem vertical (touch-action: pan-y)
     janela.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".pino,#whale,.mapa-nav,.mapa-zoom,.mapa-explorar")) return;
       if (!toqueLivre(e)) return;
@@ -224,7 +229,7 @@
       const nx = e.clientX - ini.x, ny = e.clientY - ini.y;
       if (!moveu && Math.hypot(nx - pan.x, ny - pan.y) < 4) return;
       moveu = true;
-      pan = { x: nx, y: ny }; aplicaCamera(); marcaPasseio();
+      pan = { x: nx, y: ny }; aplicaNoQuadro(); marcaPasseio();
     });
     const solta = (e) => {
       if (!dedos.has(e.pointerId)) return;
@@ -797,7 +802,10 @@
   aplicaHora(horaReal());
   rodape();
   addEventListener("hashchange", navega);
-  Promise.all([carregaPlanilha(), carregaGalerias()]).then(() => { navega(); solido(); carregaMapa(); });
+  Promise.all([carregaPlanilha(), carregaGalerias()]).then(() => {
+    navega(); solido();
+    carregaMapa().catch((e) => console.warn(e)).finally(() => dispatchEvent(new Event("sb:mapa")));
+  });
 
   // quem chega pelo site do Shopping Guaratiba ganha um atalho de volta para a varanda
   try {
@@ -809,6 +817,7 @@
       a.href = "https://samuelsalomaopassos-source.github.io/guaratiba-shopping/?em=sorriso-baiano";
       a.innerHTML = '<span aria-hidden="true">←</span> Shopping Guaratiba';
       document.body.appendChild(a);
+      document.body.classList.add("de-shopping");
     }
   } catch (_) {}
 })();
