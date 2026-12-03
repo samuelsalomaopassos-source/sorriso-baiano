@@ -23,7 +23,29 @@
     }).join('<span class="esp"> </span>');
   }
 
-  var inicio = Date.now(), minimo = visto ? 350 : reduz ? 900 : 3300, limite = visto ? 3000 : 7500;
+  // a baiana do logo aparece em silhueta no sol e o turbante acende nas cores de cada casa
+  var sol = document.getElementById("introSol"), baiana = document.getElementById("introBaiana");
+  var TB = {
+    "cafe-bistro": ["#7d1e2c", "#e2a93b", "#e2a93b"],
+    "restaurante": ["#22b0aa", "#12827d", "#0f6f6b"],
+    "beach-club": ["#ec7a3f", "#2f6db5", "#c95a24"],
+    "universo": ["#1fa7a2", "#e8743b", "#8e2233"],
+  };
+  function veste(id) {
+    if (!baiana) return;
+    baiana.classList.add("acende");
+    baiana.style.setProperty("--tb1", TB[id][0]); baiana.style.setProperty("--tb2", TB[id][1]); baiana.style.setProperty("--tb3", TB[id][2]);
+    [].forEach.call(intro.querySelectorAll(".intro-casas li"), function (li) {
+      if (li.dataset.c === id) li.classList.add("on", "agora"); else li.classList.remove("agora");
+    });
+  }
+  var roteiro = [[1500, function () { sol && sol.classList.add("sil"); }],
+    [2050, function () { veste("cafe-bistro"); }], [2600, function () { veste("restaurante"); }], [3150, function () { veste("beach-club"); }],
+    [3700, function () { veste("universo"); intro.classList.add("fecha"); }]];
+  if (visto || reduz) { if (sol) sol.classList.add("sil"); veste("universo"); [].forEach.call(intro.querySelectorAll(".intro-casas li"), function (li) { li.classList.add("on"); }); }
+  else roteiro.forEach(function (r) { setTimeout(r[1], r[0]); });
+
+  var inicio = Date.now(), minimo = visto ? 350 : reduz ? 900 : 4300, limite = visto ? 3000 : 8000;
   var mapa = false, saiu = false;
   addEventListener("sb:mapa", function () { mapa = true; tenta(); }, { once: true });
   setTimeout(tenta, minimo);
