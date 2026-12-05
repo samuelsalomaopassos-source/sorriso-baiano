@@ -75,21 +75,48 @@
 
   /* ---------- mapa ---------- */
   const mapa = $("#mapa"), janela = $("#mapaJanela");
-  let foco = null, META = null, camera = { s: 1, x: 0, y: 0 }, pan = { x: 0, y: 0 };
+  let foco = null, META = null, camera = { s: 1, x: 0, y: 0 }, pan = { x: 0, y: 0 }, tamMapa = "";
   const movel = () => innerWidth < 760;
 
   /* mapa pré-colorido por hora: troca com crossfade (sem filtro recalculado a cada quadro) */
   const VARIANTE = { manha: "map-base-manha.svg", tarde: "map-base.svg", "por-do-sol": "map-base-por.svg", noite: "map-base-noite.svg" };
+  // Tablet e celular (tela de toque): o mapa vira imagem (WebP) em dois níveis de detalhe. O vetor tem ~4.200 formas e,
+  // nesses aparelhos, cada voo, zoom ou arrasto obrigava o navegador a redesenhar tudo. A imagem só é deslocada pela GPU.
+  // As imagens saem de tools/rasteriza-mapa.py. No computador com mouse continua o vetor (nítido em qualquer zoom).
+  const LEVE = matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches;
+  const V_IMG = "20261205";
+  const ALT_MAPA = "Mapa ilustrado da Praia de Guaratiba com as três casas do Sorriso Baiano";
   const svgs = {};
   const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202d`).then((r) => r.text()));
+  const imgDaHora = (h) => (svgs[h] ||= new Promise((ok) => {
+    const im = new Image();
+    im.className = "m-lo"; im.alt = ALT_MAPA; im.draggable = false; im.decoding = "async";
+    im.src = `assets/mapa/${h}-2400.webp?v=${V_IMG}`;
+    (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => ok(im));
+  }));
+  // nível de detalhe: a imagem de 4800 px só entra quando o zoom realmente pede (economiza memória no aparelho)
+  function detalhe() {
+    if (!LEVE) return;
+    const cam = $("#mapaBase").lastElementChild;
+    if (!cam || cam.dataset.hi || 1600 * camera.s * (devicePixelRatio || 1) < 2400 * 1.15) return;
+    // durante o voo da câmera não decodifica nada pesado: espera pousar
+    if (mapa.classList.contains("voando")) { clearTimeout(detalhe.t); detalhe.t = setTimeout(detalhe, 1350); return; }
+    cam.dataset.hi = "1";
+    const hi = new Image();
+    hi.className = "m-hi"; hi.alt = ""; hi.draggable = false; hi.decoding = "async";
+    hi.src = `assets/mapa/${cam.dataset.h}-4800.webp?v=${V_IMG}`;
+    (hi.decode ? hi.decode() : Promise.resolve()).catch(() => {}).then(() => { cam.appendChild(hi); requestAnimationFrame(() => hi.classList.add("pronta")); });
+  }
   async function pintaMapa(h, imediato = false) {
-    const txt = await svgDaHora(h);
+    const conteudo = LEVE ? await imgDaHora(h) : await svgDaHora(h);
     if (horaAtual !== h) return;
     const box = $("#mapaBase");
     if (box.lastElementChild?.dataset.h === h) return;
     const nova = document.createElement("div");
-    nova.className = "camada"; nova.dataset.h = h; nova.innerHTML = txt;
+    nova.className = "camada"; nova.dataset.h = h;
+    if (LEVE) nova.appendChild(conteudo.cloneNode()); else nova.innerHTML = conteudo;
     box.appendChild(nova);
+    detalhe();
     const antigas = [...box.children].filter((c) => c !== nova);
     if (imediato || reduz) { nova.classList.add("on"); antigas.forEach((c) => c.remove()); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => nova.classList.add("on")));
@@ -121,12 +148,14 @@
       w.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fala(); } });
     }
     enquadra(rota().casa, true);
-    setTimeout(() => Object.keys(VARIANTE).forEach(svgDaHora), 2500);
+    // deixa as outras horas do dia prontas (no toque, só a versão leve de cada uma)
+    setTimeout(() => Object.keys(VARIANTE).forEach(LEVE ? imgDaHora : svgDaHora), 2500);
   }
 
   function enquadra(casa, imediato = false) {
     if (!META) return;
     const W = janela.clientWidth, H = janela.clientHeight;
+    tamMapa = W + "x" + H;
     let s, fx, fy, ax, ay;
     if (casa === "universo") {
       if (movel()) { s = (W / 1600) * 1.3; fx = 0.52; fy = 0.5; ax = 0.5; ay = 0.5; }
@@ -156,6 +185,7 @@
     mapa.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${camera.s.toFixed(4)})`;
     const inv = ((movel() ? 0.74 : 1) / camera.s).toFixed(4);
     if (inv !== ultimoInv) { ultimoInv = inv; mapa.style.setProperty("--inv", inv); }
+    detalhe();
   }
   let ultimoInv = "";
   // durante o arrasto, desenha no máximo uma vez por quadro
@@ -258,7 +288,17 @@
     if (r.bottom < 80) return; // só quando o mapa está na tela
     (e.key === "ArrowRight" ? $("#setaProx") : $("#setaAnt")).click();
   });
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { ajustaAlturaMovel(); enquadra(rota().casa, true); }, 120); });
+  // No iPad/iPhone, rolar a página mostra e esconde a barra do Safari e dispara "resize" sem o mapa mudar de tamanho.
+  // Antes isso reenquadrava o mapa (e o redesenhava) a cada rolagem; agora só reenquadra se a janela do mapa mudou.
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+    ajustaAlturaMovel();
+    const t = janela.clientWidth + "x" + janela.clientHeight;
+    if (t === tamMapa) return;
+    tamMapa = t; enquadra(rota().casa, true);
+  }, 120); });
+  // animações do céu e do mapa param quando o mapa sai da tela (economiza bateria e deixa a rolagem leve)
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => document.body.classList.toggle("palco-fora", !e.isIntersecting)).observe($("#palco"));
   function ajustaAlturaMovel() { document.documentElement.style.setProperty("--mh", movel() ? Math.round(innerWidth * (rota().casa === "universo" ? 0.88 : 0.8)) + "px" : "62vw"); }
 
   /* ---------- reservas ---------- */
