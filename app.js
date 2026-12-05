@@ -84,10 +84,10 @@
   // nesses aparelhos, cada voo, zoom ou arrasto obrigava o navegador a redesenhar tudo. A imagem só é deslocada pela GPU.
   // As imagens saem de tools/rasteriza-mapa.py. No computador com mouse continua o vetor (nítido em qualquer zoom).
   const LEVE = matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches;
-  const V_IMG = "20261205";
+  const V_IMG = "20261205b";
   const ALT_MAPA = "Mapa ilustrado da Praia de Guaratiba com as três casas do Sorriso Baiano";
   const svgs = {};
-  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261202d`).then((r) => r.text()));
+  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261205b`).then((r) => r.text()));
   const imgDaHora = (h) => (svgs[h] ||= new Promise((ok) => {
     const im = new Image();
     im.className = "m-lo"; im.alt = ALT_MAPA; im.draggable = false; im.decoding = "async";
@@ -126,9 +126,9 @@
   async function carregaMapa() {
     const [, anim, luzes, meta] = await Promise.all([
       pintaMapa(horaAtual, true),
-      fetch("assets/map-anim.svg?v=20261202d").then((r) => r.text()),
-      fetch("assets/map-lights.svg?v=20261202d").then((r) => r.text()),
-      fetch("assets/map-meta.json?v=20261202d").then((r) => r.json()),
+      fetch("assets/map-anim.svg?v=20261205b").then((r) => r.text()),
+      fetch("assets/map-lights.svg?v=20261205b").then((r) => r.text()),
+      fetch("assets/map-meta.json?v=20261205b").then((r) => r.json()),
     ]);
     $("#mapaAnim").innerHTML = anim;
     $("#mapaLuzes").innerHTML = luzes;

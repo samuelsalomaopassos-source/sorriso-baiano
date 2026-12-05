@@ -94,6 +94,8 @@ function palm(x, y, h = 46, lean = [4, -3], seed = 0) {
 }
 
 function bush(x, y, r = 8, col = "#4f8f3f") {
+  // trava: moita sempre em cima da grama, nunca na borda de terra do terreno
+  if (x - r < PLATE.x || x + r > PLATE.x + PLATE.w || y - r < DUNE || y + r > PLATE.y + PLATE.d) throw new Error(`moita fora do terreno em (${x}, ${y})`);
   const [cx, cy] = at([x, y, r * 0.6]);
   add([x, y, 0], `<g class="bush"><ellipse cx="${f(cx)}" cy="${f(cy + r * 0.5)}" rx="${r * 1.2}" ry="${r * 0.55}" fill="#000" opacity=".12"/><circle cx="${f(cx - r * 0.5)}" cy="${f(cy)}" r="${r * 0.8}" fill="${mix(col, "#000", 0.15)}"/><circle cx="${f(cx + r * 0.45)}" cy="${f(cy + 1)}" r="${r * 0.75}" fill="${col}"/><circle cx="${f(cx)}" cy="${f(cy - r * 0.45)}" r="${r * 0.75}" fill="${mix(col, "#fff", 0.12)}"/>
   <circle cx="${f(cx - 2)}" cy="${f(cy - r * 0.2)}" r="1.4" fill="#e0457b"/><circle cx="${f(cx + r * 0.6)}" cy="${f(cy + 1)}" r="1.2" fill="#f07aa0"/></g>`);
@@ -482,8 +484,8 @@ const C0 = { x: 30, y: 120 };
 palm(C0.x + 96, C0.y - 66, 50, [3, -5], 0.2);
 palm(C0.x - 86, C0.y + 20, 46, [-4, 3], 1.4);
 bush(C0.x + 90, C0.y + 20, 9);
-bush(C0.x - 70, C0.y + 76, 8, "#5a9a44");
-bush(C0.x + 50, C0.y + 76, 8);
+bush(C0.x - 82, C0.y - 10, 8, "#5a9a44"); // ao lado da praça (antes caía fora do terreno, na terra)
+bush(C0.x + 86, C0.y + 6, 8);
 // vegetação extra
 palm(-200, 110, 50, [4, -3], 0.9); palm(-160, 150, 44, [-3, 4], 1.9); palm(180, 130, 52, [3, -6], 0.4);
 palm(-235, -30, 48, [4, -2], 2.2); palm(240, 20, 46, [-3, -4], 1.3); palm(-95, 120, 42, [2, 3], 2.9); palm(-20, 20, 50, [3, -5], 0.6); palm(230, 140, 40, [-2, 2], 1.1);
