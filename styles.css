@@ -339,7 +339,23 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
 .rodape .r-marca{font:400 34px/1 var(--f-display)}
 .rodape .r-marca em{font-style:italic;font-weight:300;color:#f3d89c}
 .rodape .r-it{font:500 24px/1 var(--f-mao);color:#f3d89c;margin-top:14px;cursor:help}
-.rodape-fim{max-width:1180px;margin:46px auto 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:20px;font-size:13px;color:#a99b86;flex-wrap:wrap}
+.rodape-fim{max-width:1180px;margin:46px auto 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:20px;font-size:13px;color:#a99b86;flex-wrap:wrap;align-items:center}
+/* assinatura OFFSET studio: lente com o ponto fora do eixo; no foco, o ponto centraliza e pega a cor da casa */
+.rodape a.offset-assina{position:relative;display:inline-flex;align-items:center;gap:8px;color:#e8e2d6;opacity:.66;text-decoration:none;padding:6px 0;transition:opacity .5s var(--ease)}
+.offset-assina .oa-by{font:300 12px/1 var(--f-corpo);letter-spacing:.06em;color:#a99b86}
+.offset-assina svg{display:block;fill:currentColor;overflow:visible}
+.offset-assina .oa-lente{width:17px;height:17px}
+.offset-assina .oa-anel{fill:none;stroke:currentColor;stroke-width:14}
+.offset-assina .oa-ponto{transform-box:fill-box;transform-origin:center;transition:transform .75s var(--ease),fill .6s var(--ease)}
+.offset-assina .oa-nome{height:12.5px;width:auto;aspect-ratio:882/80}
+.offset-assina .oa-frase{position:absolute;right:0;bottom:100%;white-space:nowrap;font:400 10.5px/1.7 var(--f-corpo);letter-spacing:.2em;text-transform:uppercase;color:#a99b86;opacity:0;clip-path:inset(0 0 0 100%);transition:clip-path .8s var(--ease),opacity .5s var(--ease);pointer-events:none}
+.rodape a.offset-assina:hover,.rodape a.offset-assina:focus-visible,.offset-assina.foco{opacity:1;text-decoration:none}
+.offset-assina:hover .oa-ponto,.offset-assina:focus-visible .oa-ponto,.offset-assina.foco .oa-ponto{transform:translate(-11px,11px);fill:var(--pop)}
+.offset-assina:hover .oa-anel,.offset-assina:focus-visible .oa-anel,.offset-assina.foco .oa-anel{animation:oa-abertura .9s cubic-bezier(.2,.8,.2,1)}
+.offset-assina:hover .oa-frase,.offset-assina:focus-visible .oa-frase,.offset-assina.foco .oa-frase{opacity:1;clip-path:inset(0 0 0 0)}
+@keyframes oa-abertura{0%{stroke-width:14}35%{stroke-width:19}70%{stroke-width:12.5}100%{stroke-width:14}}
+@media (max-width:760px){.rodape-fim{flex-direction:column;align-items:flex-start;gap:26px}.offset-assina .oa-frase{right:auto;left:0;clip-path:inset(0 100% 0 0)}}
+@media (prefers-reduced-motion:reduce){.offset-assina .oa-ponto,.offset-assina .oa-frase{transition:none}.offset-assina .oa-anel{animation:none!important}}
 
 /* ============ folha de reserva ============ */
 .folha{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}

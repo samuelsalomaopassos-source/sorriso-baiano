@@ -672,6 +672,21 @@
     tick(); tc = setInterval(tick, 1000);
   }
 
+  /* ---------- assinatura OFFSET studio ----------
+     A lente da OFFSET tem o ponto fora do eixo ("fora do padrão"). Ao passar o mouse, ou na primeira vez
+     que a assinatura aparece na tela (celular e tablet), o ponto vai para o centro ("dentro do foco")
+     e ganha a cor da casa que a pessoa está vendo. */
+  function assinaturaOffset() {
+    const a = $(".offset-assina");
+    if (!a || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => { a.classList.add("foco"); setTimeout(() => a.classList.remove("foco"), 2600); }, 450);
+    }, { threshold: 1 });
+    io.observe(a);
+  }
+
   /* ---------- rodapé ---------- */
   function rodape() {
     $("#rodape").innerHTML = `<div class="rodape-grade">
@@ -680,7 +695,8 @@
       <div><h4>Instagram</h4><ul>${ORDEM.map((id) => `<li><a href="https://www.instagram.com/${D.casas[id].instagram}/" target="_blank" rel="noopener noreferrer">@${D.casas[id].instagram}</a></li>`).join("")}</ul></div>
       <div><h4>Reservas</h4><ul><li><a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp · (73) 99931-4391</a></li><li>As três casas, um só número</li><li><button class="btn btn-claro" style="margin-top:8px;color:#e9dfcf" type="button" data-reservar>Escolher a casa</button></li></ul></div>
     </div>
-    <div class="rodape-fim"><span>© ${new Date().getFullYear()} Universo Sorriso Baiano · Guaratiba, Prado–BA</span><span>Site por OFFSET studio</span></div>`;
+    <div class="rodape-fim"><span>© ${new Date().getFullYear()} Universo Sorriso Baiano · Guaratiba, Prado–BA</span><a class="offset-assina" href="https://offsetstudio.com.br/?utm_source=sorriso-baiano&amp;utm_medium=rodape&amp;utm_campaign=assinatura" target="_blank" rel="noopener" aria-label="Site por OFFSET studio (abre o site da agência)"><span class="oa-frase" aria-hidden="true">Fora do padrão, dentro do foco.</span><span class="oa-by" aria-hidden="true">by</span><svg class="oa-lente" viewBox="0 0 100 100" aria-hidden="true"><circle class="oa-anel" cx="50" cy="50" r="43"/><circle class="oa-ponto" cx="61" cy="39" r="17"/></svg><svg class="oa-nome" viewBox="0 -77 882 80" aria-hidden="true"><path d="M48.5 1.7Q35 1.7 24.9 -3.2Q14.7 -8.1 9.1 -16.9Q3.4 -25.7 3.4 -37.5Q3.4 -49.3 9.1 -58.1Q14.7 -66.9 24.9 -71.8Q35 -76.7 48.5 -76.7Q62 -76.7 72.2 -71.8Q82.3 -66.9 88 -58.1Q93.6 -49.3 93.6 -37.5Q93.6 -25.7 88 -16.9Q82.3 -8.1 72.2 -3.2Q62 1.7 48.5 1.7ZM48.5 -19Q55.2 -19 60.1 -21.2Q64.9 -23.5 67.5 -27.6Q70.1 -31.8 70.1 -37.5Q70.1 -43.2 67.5 -47.4Q64.9 -51.5 60.1 -53.8Q55.2 -56 48.5 -56Q41.8 -56 37 -53.8Q32.1 -51.5 29.5 -47.4Q26.9 -43.2 26.9 -37.5Q26.9 -31.8 29.5 -27.6Q32.1 -23.5 37 -21.2Q41.8 -19 48.5 -19ZM115.8 -45H170.5V-25.5H115.8ZM172.4 -75V-55.5H116.9L127.8 -66.2V0H104.5V-75ZM194.9 -45H249.6V-25.5H194.9ZM251.5 -75V-55.5H196L206.9 -66.2V0H183.6V-75ZM259.8 -24.6H283.4Q283.8 -22 286 -20.1Q288.1 -18.1 291.8 -17.1Q295.5 -16 300.5 -16Q307.4 -16 311.2 -17.6Q315.1 -19.2 315.1 -22.5Q315.1 -24.8 312.9 -26.2Q310.7 -27.7 304.2 -28.2L291 -29.3Q274.8 -30.5 267.6 -36.4Q260.3 -42.2 260.3 -52.1Q260.3 -60.2 265 -65.7Q269.7 -71.1 278.1 -73.9Q286.5 -76.7 297.9 -76.7Q308.9 -76.7 317.5 -73.6Q326 -70.5 331.1 -64.8Q336.1 -59.2 336.6 -51.7H313Q312.6 -53.9 310.8 -55.6Q308.9 -57.2 305.5 -58.1Q302.1 -59 297.4 -59Q291.2 -59 287.6 -57.5Q283.9 -56 283.9 -53Q283.9 -50.8 286.1 -49.4Q288.2 -48 294 -47.5L308.5 -46.3Q319.3 -45.5 326 -43Q332.6 -40.4 335.6 -36.1Q338.6 -31.7 338.6 -25.1Q338.6 -17.1 333.8 -11.1Q329 -5 320.4 -1.6Q311.7 1.7 300.1 1.7Q288.2 1.7 279.2 -1.6Q270.2 -4.9 265.1 -10.9Q260 -16.8 259.8 -24.6ZM414.9 -45.7V-29.3H359.2V-45.7ZM375.1 -37.5 370.4 -8.5 361.3 -18.6H418.4V0H347.3L352.9 -37.5L347.3 -75H417.9V-56.4H361.3L370.4 -66.5ZM454 -64.9H477.3V0H454ZM426.2 -75H505.1V-54.3H426.2Z"/><path transform="translate(557.7 0) scale(.706)" d="M25.7 1.2Q20.4 1.2 16.2 -0.5Q12.1 -2.1 9.4 -5.2Q6.7 -8.4 5.7 -13L12.1 -14.5Q13.2 -9.6 16.7 -7.2Q20.2 -4.7 25.6 -4.7Q31.8 -4.7 35.6 -7.5Q39.3 -10.3 39.3 -14.5Q39.3 -17.8 37.1 -20Q34.9 -22.2 30.4 -23.2L21.5 -25.4Q14.5 -27.1 11 -30.7Q7.5 -34.4 7.5 -39.9Q7.5 -44.5 10 -47.9Q12.5 -51.4 16.8 -53.4Q21.1 -55.3 26.6 -55.3Q31.8 -55.3 35.5 -53.7Q39.2 -52.1 41.6 -49.3Q44 -46.4 45.3 -42.4L39.2 -40.9Q37.9 -44.6 35 -47.1Q32 -49.6 26.7 -49.6Q21.2 -49.6 17.7 -47Q14.2 -44.4 14.2 -40.3Q14.2 -36.8 16.6 -34.6Q18.9 -32.4 24 -31.2L32.3 -29.2Q39.3 -27.5 42.7 -23.9Q46.1 -20.3 46.1 -14.8Q46.1 -10.2 43.6 -6.5Q41 -2.9 36.4 -0.9Q31.7 1.2 25.7 1.2ZM113.4 -54.6V-48.8H87.4V-54.6ZM95.5 -67.6H102.2V-12.9Q102.2 -8.8 104 -6.9Q105.8 -5 109.5 -5.4Q110.2 -5.4 111.2 -5.6Q112.2 -5.8 113.1 -6L114.4 -0.2Q113.4 0.1 112.1 0.3Q110.8 0.5 109.5 0.5Q102.9 1 99.2 -2.6Q95.5 -6.1 95.5 -12.5ZM178.5 0.7Q173 0.7 168.8 -1.6Q164.5 -3.9 162.2 -8.4Q159.8 -12.8 159.8 -19.3V-54.6H166.4V-19.8Q166.4 -13.1 170.2 -9.2Q174 -5.3 180.3 -5.3Q184.6 -5.3 188 -7.2Q191.4 -9 193.4 -12.4Q195.3 -15.9 195.3 -20.6V-54.6H202V0H195.5V-12.7H196.5Q194.3 -5.5 189.4 -2.4Q184.6 0.7 178.5 0.7ZM273.2 1.2Q266.6 1.2 261.5 -2.4Q256.5 -5.9 253.7 -12.3Q250.8 -18.7 250.8 -27.1Q250.8 -35.6 253.7 -41.9Q256.5 -48.3 261.6 -51.8Q266.6 -55.3 273.3 -55.3Q278.2 -55.3 281.6 -53.5Q284.9 -51.8 286.9 -49.2Q288.9 -46.6 290 -44.1H290.5V-72.8H297.1V0H290.7V-10.2H290Q288.9 -7.7 286.9 -5Q284.8 -2.4 281.5 -0.6Q278.2 1.2 273.2 1.2ZM274.1 -4.8Q279.4 -4.8 283.1 -7.7Q286.7 -10.6 288.7 -15.6Q290.6 -20.7 290.6 -27.2Q290.6 -33.7 288.7 -38.7Q286.7 -43.7 283.1 -46.5Q279.4 -49.3 274.1 -49.3Q268.8 -49.3 265.1 -46.4Q261.3 -43.5 259.4 -38.5Q257.5 -33.4 257.5 -27.2Q257.5 -20.9 259.5 -15.9Q261.4 -10.8 265.1 -7.8Q268.8 -4.8 274.1 -4.8ZM348.9 0V-54.6H355.5V0ZM352.3 -64.7Q350.3 -64.7 348.8 -66.1Q347.4 -67.4 347.4 -69.3Q347.4 -71.3 348.8 -72.6Q350.3 -74 352.3 -74Q354.3 -74 355.7 -72.6Q357.1 -71.3 357.1 -69.3Q357.1 -67.4 355.7 -66.1Q354.3 -64.7 352.3 -64.7ZM428.5 1.2Q421.4 1.2 416 -2.4Q410.5 -6 407.5 -12.4Q404.4 -18.8 404.4 -27Q404.4 -35.4 407.5 -41.8Q410.5 -48.1 416 -51.7Q421.4 -55.3 428.5 -55.3Q435.6 -55.3 441 -51.7Q446.5 -48.1 449.6 -41.8Q452.6 -35.4 452.6 -27Q452.6 -18.8 449.6 -12.4Q446.5 -6 441.1 -2.4Q435.6 1.2 428.5 1.2ZM428.5 -4.8Q434.1 -4.8 438 -7.9Q441.9 -10.9 444 -15.9Q446 -20.9 446 -27Q446 -33.1 443.9 -38.2Q441.9 -43.2 438 -46.3Q434.1 -49.3 428.5 -49.3Q422.9 -49.3 419.1 -46.3Q415.2 -43.2 413.1 -38.2Q411.1 -33.1 411.1 -27Q411.1 -20.9 413.1 -15.9Q415.1 -10.9 419 -7.9Q422.9 -4.8 428.5 -4.8Z"/></svg></a></div>`;
+    assinaturaOffset();
     $("#rodapeSaudacao").addEventListener("click", () => avisa("<b>Dolce far niente</b> — a doçura de não fazer nada. Em Guaratiba, a gente leva isso a sério."));
     aplicaHora(horaAtual);
   }
@@ -789,6 +805,7 @@
   $$("[data-baiana]").forEach((el) => (el.innerHTML = baiana({ corpo: false })));
   aplicaHora(horaReal());
   rodape();
+  console.log("%c OFFSET %c studio %c Fora do padrão, dentro do foco. · offsetstudio.com.br", "background:#0b0b0c;color:#e8e2d6;font-weight:800;padding:4px 2px 4px 8px;border-radius:4px 0 0 4px", "background:#0b0b0c;color:#a7a5a0;font-weight:300;letter-spacing:.2em;padding:4px 8px 4px 0;border-radius:0 4px 4px 0", "color:#a7a5a0");
   addEventListener("hashchange", navega);
   Promise.all([carregaPlanilha(), carregaGalerias()]).then(() => {
     navega(); solido();
