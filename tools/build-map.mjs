@@ -59,6 +59,10 @@ function stripes(a, b, c, d, n, c1, c2, extra = "") {
   return out.join("");
 }
 
+// brilho de janela: vai junto da parede, na ordem de profundidade (antes ficava numa camada por cima de tudo e
+// atravessava toldos, pérgolas e guarda-sóis). Só aparece nas versões de pôr do sol e noite (ver montagem).
+const glow = (list3, fill, dim = false) => `\u0001${dim ? "D" : "N"}|${poly3(list3)}|${fill.slice(1)}\u0001`;
+
 // ---------- coleções ordenáveis ----------
 const items = [];   // {d, svg}
 const lights = [];  // camada noturna
@@ -302,7 +306,7 @@ const meta = {};
     const y0 = hall.y + 6 + i * 12;
     const win = [[fx + 0.1, y0, z + 5], [fx + 0.1, y0 + 7, z + 5], [fx + 0.1, y0 + 7, z + 17], [fx + 0.1, y0, z + 17]];
     parts.push(flat(win, "#2a5d7a", `class="win" stroke="${LINE}" stroke-width=".5" stroke-opacity=".5"`));
-    lights.push(flat(win, "#ffd27a", 'class="glow-win"'));
+    parts.push(glow(win, "#ffd27a"));
     // arco
     const [ax, ay] = at([fx + 0.1, y0 + 3.5, z + 17]);
   }
@@ -310,7 +314,7 @@ const meta = {};
     const x0 = hall.x + 6 + i * 15;
     const win = [[x0, fy + 0.1, z + 5], [x0 + 8, fy + 0.1, z + 5], [x0 + 8, fy + 0.1, z + 17], [x0, fy + 0.1, z + 17]];
     parts.push(flat(win, "#2a5d7a", `class="win" stroke="${LINE}" stroke-width=".5" stroke-opacity=".5"`));
-    lights.push(flat(win, "#ffd27a", 'class="glow-win"'));
+    parts.push(glow(win, "#ffd27a"));
   }
   // faixa turquesa (assinatura do restaurante)
   parts.push(line(k.sideSeam(hall, z + 20, P, 3), "#1fa7a2", 3.2));
@@ -455,7 +459,7 @@ const C0 = { x: 30, y: 120 };
   units.forEach((u, i) => {
     const win = [[u.x0, fy + 0.1, zp + 2], [u.x0 + u.w, fy + 0.1, zp + 2], [u.x0 + u.w, fy + 0.1, zp + 17], [u.x0, fy + 0.1, zp + 17]];
     mp.push(flat(win, u.cafe ? "#4a2e22" : "#7f9aa8", `class="win" stroke="${LINE}" stroke-width=".5" stroke-opacity=".5"`));
-    lights.push(flat(win, u.cafe ? "#ffcf7a" : "#ffe3a8", `class="glow-win ${u.cafe ? "" : "dim"}"`));
+    mp.push(glow(win, u.cafe ? "#ffcf7a" : "#ffe3a8", !u.cafe));
     // toldo
     const a = [u.x0 - 1, fy, zp + 22], b = [u.x0 + u.w + 1, fy, zp + 22], c = [u.x0 + u.w + 1, fy + 9, zp + 18], d = [u.x0 - 1, fy + 9, zp + 18];
     mp.push(stripes(a, b, c, d, u.cafe ? 10 : 8, u.aw[0], u.aw[1]));
@@ -503,7 +507,7 @@ function casinha(x, y, w = 24, d = 20, wall = "#f1ebe0", roof = "#c56a45", door 
   o.push(flat([[x - 3, fy + 0.1, z], [x + 3, fy + 0.1, z], [x + 3, fy + 0.1, z + 9], [x - 3, fy + 0.1, z + 9]], door));
   const wn = [[fx + 0.1, y - 4, z + 5], [fx + 0.1, y + 4, z + 5], [fx + 0.1, y + 4, z + 10], [fx + 0.1, y - 4, z + 10]];
   o.push(flat(wn, "#5b7d93"));
-  lights.push(flat(wn, "#ffd9a0", 'class="glow-win dim"'));
+  o.push(glow(wn, "#ffd9a0", true));
   add([fx, fy, z], `<g class="casinha">${o.join("")}</g>`);
 }
 casinha(150, 118); casinha(205, 92, 22, 18, "#f4e6cf", "#b85c3c", "#1fa7a2"); casinha(-205, 92, 22, 20, "#eef0ea", "#c56a45", "#c8362f"); casinha(-130, 128, 20, 18, "#f6efe2", "#b85c3c", "#2f6db5");
@@ -534,7 +538,10 @@ for (const m of lightsTxt.matchAll(/<circle class="(bulb|lantern)" cx="([\d.-]+)
   halos.push(`<circle cx="${m[2]}" cy="${m[3]}" r="${r}" fill="url(#halo)"/>`);
 }
 const lightSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="map-lights" aria-hidden="true"><defs><radialGradient id="halo"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset=".45" stop-color="#ffb44d" stop-opacity=".35"/><stop offset="1" stop-color="#ffb44d" stop-opacity="0"/></radialGradient></defs><g>${halos.join("")}</g>${lightsTxt}</svg>`;
-writeFileSync(new URL("../assets/map-base.svg", import.meta.url), base);
+// intensidade do brilho por hora (camada de luzes: 0 de dia, .6 no pôr do sol, 1 à noite; janela .95, "dim" .6)
+const acende = (svg, k) => svg.replace(/\u0001([ND])\|([^|]*)\|([0-9a-fA-F]{6})\u0001/g, (_, t, d, c) =>
+  k ? `<path class="glow-win" d="${d}" fill="#${c}" opacity="${+(k * (t === "D" ? 0.6 : 0.95)).toFixed(2)}"/>` : "");
+writeFileSync(new URL("../assets/map-base.svg", import.meta.url), acende(base, 0));
 // versões pré-coloridas por hora do dia (mesmas matrizes que antes iam no filtro CSS) — trocar de hora vira um crossfade barato
 const MATRIZES = {
   manha: [1.03, 0.03, 0, 0.02, 0, 1.0, 0.02, 0.012, 0, 0, 0.94, 0.012],
@@ -549,11 +556,11 @@ for (const [nome, m] of Object.entries(MATRIZES)) {
     return "#" + o.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
   };
   const v = base.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, tinge);
-  writeFileSync(new URL(`../assets/map-base-${nome}.svg`, import.meta.url), v);
+  writeFileSync(new URL(`../assets/map-base-${nome}.svg`, import.meta.url), acende(v, { manha: 0, por: 0.6, noite: 1 }[nome]));
 }
 writeFileSync(new URL("../assets/map-lights.svg", import.meta.url), lightSvg);
 const toPct = ([x, y]) => [+(x / W * 100).toFixed(2), +(y / H * 100).toFixed(2)];
 const metaOut = { width: W, height: H };
 for (const [key, v] of Object.entries(meta)) metaOut[key] = { anchor: toPct(v.anchor), focus: toPct(v.focus) };
 writeFileSync(new URL("../assets/map-meta.json", import.meta.url), JSON.stringify(metaOut, null, 1));
-console.log("ok", items.length, "itens,", (base.length / 1024).toFixed(0), "KB", metaOut);
+console.log("ok", items.length, "itens,", (acende(base, 0).length / 1024).toFixed(0), "KB", metaOut);
