@@ -1,4 +1,6 @@
 /* ============ Universo Sorriso Baiano ============ */
+/* Jost local (variável, 300–800), sem depender do Google Fonts */
+@font-face{font-family:"Jost";src:url(fonts/jost-latin.woff2) format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
 :root{
   --f-display:"Jost","Futura",system-ui,sans-serif;
   --f-corpo:"Jost","Futura",system-ui,-apple-system,Segoe UI,sans-serif;
@@ -661,6 +663,8 @@ body{background-color:var(--bg);background-image:
 .pratos-wrap .prato,.pratos-wrap article{color:var(--tinta)}
 .pratos-wrap .prato p,.pratos-wrap article p{color:var(--tinta2)}
 /* nossa história: pôr do sol */
+/* uma família, sempre reta: os últimos itálicos também ficam retos (a Jost local não tem itálico) */
+.prato .p-num,.prato h3,.evento.destaque h3 small,.menu-secao h3,.rodape .r-marca em,.mv-convite dd{font-style:normal}
 
 /* ============ abertura (estilo do site do Shopping, com a marca oficial) ============ */
 @property --giro{syntax:"<angle>";inherits:false;initial-value:0deg}
