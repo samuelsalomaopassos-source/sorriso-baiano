@@ -665,6 +665,15 @@ body{background-color:var(--bg);background-image:
 /* nossa história: pôr do sol */
 /* uma família, sempre reta: os últimos itálicos também ficam retos (a Jost local não tem itálico) */
 .prato .p-num,.prato h3,.evento.destaque h3 small,.menu-secao h3,.rodape .r-marca em,.mv-convite dd{font-style:normal}
+/* fundo com a cara de cada casa (a home segue na areia; o Restaurante já é verde-água) */
+/* Beach Club: azul-claro da Costa Amalfitana, com as linhas de maré em azul */
+body[data-casa="beach-club"]{--bg:#edf4f9;--bg2:#dbe8f3;--card:#fff;--linha:#cbdbe9;background-image:
+  radial-gradient(1200px 600px at 85% -10%,rgba(255,196,90,.22),rgba(255,196,90,0) 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'%3E%3Cpath d='M0 30 Q30 18 60 30 T120 30 T180 30 T240 30' fill='none' stroke='%232f6db5' stroke-opacity='.1' stroke-width='2'/%3E%3C/svg%3E")}
+/* Café & Bistrô: toalha xadrez de trattoria e cardápio em limão-siciliano */
+body[data-casa="cafe-bistro"]{--bg:#fffaf6;--bg2:#fbf2d4;--card:#fff;--linha:#efdcd3;background-attachment:scroll;background-image:
+  repeating-linear-gradient(0deg,rgba(200,54,47,.035) 0 16px,transparent 16px 32px),
+  repeating-linear-gradient(90deg,rgba(200,54,47,.035) 0 16px,transparent 16px 32px)}
 
 /* ============ abertura (estilo do site do Shopping, com a marca oficial) ============ */
 @property --giro{syntax:"<angle>";inherits:false;initial-value:0deg}
