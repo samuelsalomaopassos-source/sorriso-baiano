@@ -159,7 +159,7 @@
     let s, fx, fy, ax, ay;
     if (casa === "universo") {
       if (movel()) { s = (W / 1600) * 1.3; fx = 0.52; fy = 0.5; ax = 0.5; ay = 0.5; }
-      else { s = Math.min(W / (1600 * 0.98), H / (1100 * 0.82)) * (W / H > 1.2 ? 0.94 : 1); fx = 0.5; fy = 0.5; ax = W / H > 1.2 ? 0.6 : 0.5; ay = W / H > 1.2 ? 0.45 : 0.42; }
+      else { s = Math.min(W / (1600 * 0.98), H / (1100 * 0.82)) * (W / H > 1.2 ? 0.94 : 1); fx = 0.5; fy = 0.5; ax = W / H > 1.2 ? 0.6 : 0.5; ay = W / H > 1.2 ? 0.45 : W / H < 0.85 ? 0.36 : 0.42; } // tablet em pé: a ilha sobe e deixa o pé da tela para o texto
     } else {
       const [px, py] = META[casa].focus;
       s = movel() ? (W / 1600) * 3.1 : Math.min(W / (1600 * 0.97), H / (1100 * 0.84)) * 2.35;

@@ -751,3 +751,28 @@ html.intro-visto .intro *{animation-duration:.01s!important;animation-delay:0s!i
   .menu,.barra-mobile{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .barra-mobile{background:color-mix(in srgb,var(--bg) 98%,transparent)}
 }
+
+/* ============ tablet em pé (761–1023 px), checkup de 09/12/2026 ============
+   O menu inteiro só cabe numa linha a partir de 1024 px. Abaixo disso ele quebrava em duas ou três linhas e empurrava o
+   "Reservar" para fora da tela; agora vira a mesma gaveta do celular, encostada à direita e com letra grande. */
+@media (min-width:761px) and (max-width:1023px){
+  .topo{gap:14px}
+  .btn-reservar{margin-left:auto}
+  .menu-btn{display:flex;flex:none}
+  .menu{position:absolute;top:calc(var(--topo) - 4px);right:clamp(14px,3vw,36px);left:auto;width:min(340px,calc(100vw - 28px));margin:0;
+    flex-direction:column;gap:2px;padding:10px;border-radius:20px;background:var(--bg);color:var(--tinta);box-shadow:0 20px 40px -18px rgba(30,20,10,.45);
+    opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s var(--ease),visibility 0s .25s}
+  .topo.aberto .menu{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s var(--ease)}
+  .menu a{padding:14px;font-size:17px;border-radius:14px}
+  .menu-sep{width:auto;height:1px;margin:6px 10px}
+  .menu a[data-link="eventos"],.menu a[data-link="fotos"]{padding-left:31px}
+}
+/* tablet em pé: o texto de Eventos e Fotos ganha largura (botões lado a lado) para não subir por cima do mapa */
+@media (min-width:761px) and (orientation:portrait){
+  body[data-pagina] .palco-texto{max-width:min(600px,70vw)}
+  body[data-pagina] .palco-texto p.lead{max-width:520px}
+  .palco-texto .sobretitulo{white-space:nowrap}
+}
+/* a hora sobre o mapa das casas: um halo discreto para ler mesmo sobre os desenhos */
+body:not([data-casa="universo"]) .hora-agora{text-shadow:0 0 2px rgba(255,255,255,.9),0 1px 10px rgba(255,255,255,.9)}
+body[data-hora="noite"]:not([data-casa="universo"]) .hora-agora,body[data-hora="por-do-sol"]:not([data-casa="universo"]) .hora-agora{text-shadow:0 0 2px rgba(0,0,0,.5),0 1px 10px rgba(0,0,0,.55)}
