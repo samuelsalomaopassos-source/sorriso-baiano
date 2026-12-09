@@ -776,3 +776,24 @@ html.intro-visto .intro *{animation-duration:.01s!important;animation-delay:0s!i
 /* a hora sobre o mapa das casas: um halo discreto para ler mesmo sobre os desenhos */
 body:not([data-casa="universo"]) .hora-agora{text-shadow:0 0 2px rgba(255,255,255,.9),0 1px 10px rgba(255,255,255,.9)}
 body[data-hora="noite"]:not([data-casa="universo"]) .hora-agora,body[data-hora="por-do-sol"]:not([data-casa="universo"]) .hora-agora{text-shadow:0 0 2px rgba(0,0,0,.5),0 1px 10px rgba(0,0,0,.55)}
+
+/* ============ o app na tela de início (pwa.js + sw.js) ============ */
+/* em tela cheia, num aparelho com câmera dentro da tela, o topo desce o que a tela pede (no navegador isso é zero) */
+:root{--topo:calc(68px + env(safe-area-inset-top,0px))}
+@media (max-width:760px){:root{--topo:calc(60px + env(safe-area-inset-top,0px))}}
+.topo{padding-top:env(safe-area-inset-top,0px)}
+/* o aviso discreto enquanto o app guarda o mapa para usar sem internet: o anel enche, no fim vira um sol */
+.app-off{position:fixed;z-index:46;left:calc(clamp(14px,3vw,36px) + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:10px;padding:8px 14px 8px 9px;border-radius:99px;background:rgba(31,26,21,.88);color:#fbf0e0;
+  font:500 13px/1.2 var(--f-corpo);box-shadow:0 8px 26px -10px rgba(0,0,0,.45);pointer-events:none;
+  opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.app-off.is-on{opacity:1;transform:none}
+.app-off__anel{flex:none;width:18px;height:18px;border-radius:50%;background:conic-gradient(#fdba36 calc(var(--p,0) * 1turn),rgba(251,240,224,.2) 0);
+  -webkit-mask:radial-gradient(closest-side,transparent 62%,#000 64%);mask:radial-gradient(closest-side,transparent 62%,#000 64%)}
+.app-off.is-ok .app-off__anel{background:#fdba36;-webkit-mask:none;mask:none}
+.app-off__pct{font-variant-numeric:tabular-nums;color:#fdba36;min-width:3ch}
+.app-off__pct:empty{display:none}
+@media (max-width:760px){
+  .app-off{left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);white-space:nowrap}
+  .app-off.is-on{transform:translate(-50%,0)}
+}

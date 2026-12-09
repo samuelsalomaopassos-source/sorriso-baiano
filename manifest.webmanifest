@@ -1,0 +1,21 @@
+{
+  "name": "Sorriso Baiano · Restaurante, Beach Club e Café & Bistrô",
+  "short_name": "Sorriso Baiano",
+  "description": "As três casas do Sorriso Baiano na Praia de Guaratiba, Prado–BA: o mapa, os cardápios, os eventos e as reservas. Funciona sem internet.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#f8eedd",
+  "theme_color": "#0f4c6e",
+  "categories": ["food", "lifestyle", "travel"],
+  "icons": [
+    { "src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

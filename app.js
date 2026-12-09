@@ -85,15 +85,20 @@
   // As imagens saem de tools/rasteriza-mapa.py. No computador com mouse continua o vetor (nítido em qualquer zoom).
   const LEVE = matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches;
   const V_IMG = "20261205c";
+  const V_MAPA = "20261205c"; // vetores do mapa, luzes, animação e posições (subir junto quando o mapa mudar)
   const ALT_MAPA = "Mapa ilustrado da Praia de Guaratiba com as três casas do Sorriso Baiano";
   const svgs = {};
-  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=20261205c`).then((r) => r.text()));
+  const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=${V_MAPA}`).then((r) => r.text()));
   const imgDaHora = (h) => (svgs[h] ||= new Promise((ok) => {
     const im = new Image();
     im.className = "m-lo"; im.alt = ALT_MAPA; im.draggable = false; im.decoding = "async";
     im.src = `assets/mapa/${h}-2400.webp?v=${V_IMG}`;
     (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => ok(im));
   }));
+  // o app na tela de início (pwa.js) guarda estes arquivos para o mapa abrir sem internet em qualquer hora do dia:
+  // no toque, as imagens nos dois níveis de detalhe; no computador, os vetores
+  window.SB_OFFLINE = [`assets/map-anim.svg?v=${V_MAPA}`, `assets/map-lights.svg?v=${V_MAPA}`, `assets/map-meta.json?v=${V_MAPA}`,
+    ...Object.keys(VARIANTE).flatMap((h) => LEVE ? [`assets/mapa/${h}-2400.webp?v=${V_IMG}`, `assets/mapa/${h}-4800.webp?v=${V_IMG}`] : [`assets/${VARIANTE[h]}?v=${V_MAPA}`])];
   // nível de detalhe: a imagem de 4800 px só entra quando o zoom realmente pede (economiza memória no aparelho)
   function detalhe() {
     if (!LEVE) return;
@@ -126,9 +131,9 @@
   async function carregaMapa() {
     const [, anim, luzes, meta] = await Promise.all([
       pintaMapa(horaAtual, true),
-      fetch("assets/map-anim.svg?v=20261205c").then((r) => r.text()),
-      fetch("assets/map-lights.svg?v=20261205c").then((r) => r.text()),
-      fetch("assets/map-meta.json?v=20261205c").then((r) => r.json()),
+      fetch(`assets/map-anim.svg?v=${V_MAPA}`).then((r) => r.text()),
+      fetch(`assets/map-lights.svg?v=${V_MAPA}`).then((r) => r.text()),
+      fetch(`assets/map-meta.json?v=${V_MAPA}`).then((r) => r.json()),
     ]);
     $("#mapaAnim").innerHTML = anim;
     $("#mapaLuzes").innerHTML = luzes;

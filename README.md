@@ -19,6 +19,17 @@ Feito por OFFSET studio.
   Só entram links que começam com https://.
 - Link direto para os convidados: botão "Copiar link" em cada galeria (abre o site já mostrando "Suas fotos chegaram").
 
+## App na tela de início (PWA)
+- `manifest.webmanifest`, `sw.js` e `pwa.js`, no modelo do Boca do Mar. Ícones em `icons/`, desenhados em `tools/icone-app.svg`
+  (512, 192 e 180 px) e `tools/icone-app-maskable.svg` (Android recorta em círculo ou gota).
+- Instalar: no Android, Chrome › menu › "Instalar app"; no iPad ou iPhone, Safari › Compartilhar › "Adicionar à Tela de Início".
+  Abre em tela cheia.
+- No navegador, o service worker guarda o que a pessoa vê. Aberto pelo ícone, o app guarda também o mapa nas quatro horas
+  do dia (lista em `window.SB_OFFLINE`, no app.js), com o aviso "Guardando para usar sem internet".
+- Arquivo com `?v=` fica guardado até o `?v=` mudar. Ao mudar CSS ou JS, suba o `?v=` no index.html; ao mudar o mapa,
+  suba `V_IMG` e `V_MAPA` no app.js. A página e o resto se atualizam sozinhos na visita seguinte.
+- No servidor local o app fica desligado para não esconder mudanças. Para testar, abra com `?app=1` (e `?app=0` desliga).
+
 ## Evento exclusivo (página #/eventos)
 - As opções ficam em `data.js` (`montaEvento`). A mensagem é montada no navegador e abre pronta no WhatsApp
   (`CONFIG.whatsapp`). O site não guarda nenhum dado da pessoa.
