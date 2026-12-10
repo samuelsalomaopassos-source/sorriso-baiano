@@ -324,7 +324,7 @@ h2.grande em{font-style:italic;font-weight:300;color:var(--cor)}
 .menu-turno-nota{font:500 22px/1.2 var(--f-mao);color:var(--cor2);margin:-10px 0 22px}
 
 .insta{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;align-items:start}
-.insta-item{background:var(--card);border-radius:14px;min-height:200px;overflow:hidden}
+.insta-item{position:relative;background:var(--card);border-radius:14px;min-height:200px;overflow:hidden}
 .insta-item .instagram-media{margin:0!important;min-width:0!important;width:100%!important;border-radius:14px!important}
 .insta-vazio{display:flex;align-items:center;justify-content:center;height:100%;min-height:300px;color:var(--tinta2);font-size:14px;padding:20px;text-align:center}
 
@@ -402,7 +402,7 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
   .casas{grid-template-columns:1fr}
   .casa-card{flex-direction:row}
   .casa-card .cc-topo{width:40%;height:auto;min-height:220px}
-  .agenda{grid-template-columns:1fr}
+  .agenda{grid-template-columns:1fr!important} /* vence o style inline da agenda de cada casa */
   .evento.destaque{grid-row:auto;min-height:0}
   .historia,.casa-intro{grid-template-columns:1fr}
   .chegar{grid-template-columns:1fr}
