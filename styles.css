@@ -841,3 +841,19 @@ html.visor-aberto{overflow:hidden}
 .vs-acoes .btn svg{width:18px;height:18px}
 .vs-acoes .btn-vidro{background:rgba(255,255,255,.1);color:#f6efe3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 
+/* ---------- álbum de fotos do evento ---------- */
+.album{max-width:1240px;margin:0 auto}
+.al-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 30px;flex-wrap:wrap}
+.al-cab .texto a{color:var(--pc);font-weight:600}
+.al-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:30px}
+.al-foto{display:block;padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:4/5;cursor:zoom-in;background:color-mix(in srgb,var(--pc) 14%,var(--bg2))}
+.al-foto img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.al-foto:hover img{transform:scale(1.045)}
+.al-foto:focus-visible{outline:3px solid var(--pc);outline-offset:2px}
+.al-pe{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:26px;color:var(--tinta2);font-size:14px}
+.al-pe .btn[hidden]{display:none}
+@media (max-width:600px){
+  .al-grade{grid-template-columns:repeat(3,1fr);gap:3px;margin-left:-10px;margin-right:-10px}
+  .al-foto{border-radius:3px}
+}
+@media (prefers-reduced-motion:reduce){.visor{animation:none}.al-foto img,.ev-folheto img{transition:none}}

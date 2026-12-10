@@ -478,8 +478,10 @@
     </article>`;
     }
     const link = ev.id === "festival" ? `<a class="ev-link" href="#pratos">${ev.cta} →</a>` : `<a class="ev-link" href="${linkReserva(ev.casa, ev.nome)}" target="_blank" rel="noopener noreferrer">${ev.cta} →</a>`;
-    return `<article class="evento rv" style="--pc:${CORES[ev.casa]}"><div class="ev-casa"><i></i>${c.nome} · ${ev.ano}</div><h3>${ev.nome}</h3><div class="ev-quando">${ev.quando}</div><p>${ev.resumo}</p>${link}</article>`;
+    const fotos = ev.fotos ? `<a class="ev-link" href="#/fotos">${ev.fotos} →</a>` : "";
+    return `<article class="evento rv" style="--pc:${CORES[ev.casa]}"><div class="ev-casa"><i></i>${c.nome} · ${ev.ano}</div><h3>${ev.nome}</h3><div class="ev-quando">${ev.quando}</div><p>${ev.resumo}</p><div class="ev-links">${link}${fotos}</div></article>`;
   };
+  const icoBaixar = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
   const icoWa = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>`;
 
   function vistaUniverso() {
@@ -675,14 +677,54 @@
   /* ---------- fotos dos eventos ---------- */
   const slug = (g) => (g.nome + " " + g.data).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const dataBR = (d) => new Date(d + "T12:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  const n3 = (k) => String(k + 1).padStart(3, "0");
+  const albumSecao = (g) => `
+    <section class="secao album" id="album" style="--pc:${CORES[D.casas[g.casa] ? g.casa : "beach-club"]}">
+      <div class="al-cab">
+        <div><p class="rotulo rv">${esc(g.nome)} · ${dataBR(g.data)}</p>
+          <h2 class="grande rv">${g.fotos} fotos <em>para guardar.</em></h2>
+          <p class="texto rv">Toque numa foto para ver em tela cheia e baixar.${g.drive ? ` As originais, em alta resolução, ficam no <a href="${esc(g.drive)}" target="_blank" rel="noopener noreferrer">Google Drive ↗</a>` : ""}</p></div>
+        <button class="g-copiar rv" type="button" data-copiar="${slug(g)}" aria-label="Copiar o link deste álbum"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar o link do álbum</span></button>
+      </div>
+      <div class="al-grade" id="alGrade"></div>
+      <div class="al-pe"><button class="btn btn-claro" type="button" id="alMais">Mostrar mais fotos</button><span id="alConta"></span></div>
+    </section>`;
+  function montaAlbum(g) {
+    const grade = $("#alGrade"), LOTE = 48;
+    let feitas = 0;
+    const mais = () => {
+      const ate = Math.min(g.fotos, feitas + LOTE);
+      grade.insertAdjacentHTML("beforeend", Array.from({ length: ate - feitas }, (_, j) => {
+        const k = feitas + j;
+        return `<button class="al-foto" type="button" data-i="${k}" aria-label="Ver a foto ${k + 1} de ${g.fotos}"><img src="fotos/${g.album}/p/${n3(k)}.webp" alt="" loading="lazy" decoding="async"></button>`;
+      }).join(""));
+      feitas = ate;
+      $("#alMais").hidden = feitas >= g.fotos;
+      $("#alConta").textContent = feitas < g.fotos ? `${feitas} de ${g.fotos}` : "";
+    };
+    mais();
+    $("#alMais").addEventListener("click", mais);
+    grade.addEventListener("click", (e) => {
+      const b = e.target.closest(".al-foto");
+      if (!b) return;
+      abreVisor({
+        titulo: g.nome, i: +b.dataset.i,
+        itens: Array.from({ length: g.fotos }, (_, k) => ({ src: `fotos/${g.album}/${n3(k)}.jpg`, baixar: `fotos/${g.album}/${n3(k)}.jpg`,
+          nome: `sorriso-baiano-${g.album}-${n3(k)}.jpg`, alt: `${g.nome}, foto ${k + 1} de ${g.fotos}` })),
+        acoes: (it) => `<a class="btn" href="${it.baixar}" download="${it.nome}" data-baixar>${icoBaixar} Baixar foto</a>`,
+      });
+    });
+  }
   function vistaFotos(sub) {
-    const gal = [...(D.galerias || [])].sort((a, b) => b.data.localeCompare(a.data));
+    // evento sem álbum aqui e sem link de fora não aparece (não leva a lugar nenhum)
+    const gal = [...(D.galerias || [])].filter((g) => g.album || g.link).sort((a, b) => b.data.localeCompare(a.data));
     const minha = sub ? gal.find((g) => slug(g) === sub) : null;
+    const album = minha?.album ? minha : null;
     $("#palcoTexto").innerHTML = minha ? `
       <p class="sobretitulo">${D.casas[minha.casa]?.nomeCompleto || "Sorriso Baiano"} · ${dataBR(minha.data)}</p>
       <h1 class="titulo-palco">Suas fotos<br><em>chegaram.</em></h1>
-      <p class="lead">As fotos do ${esc(minha.nome)} estão prontas. Aproveite e dê uma volta pelo mapa: as três casas ficam a poucos passos.</p>
-      <div class="palco-acoes"><a class="btn" href="#galerias">Ver minhas fotos</a><a class="btn btn-claro" href="#/">Conhecer as casas</a></div>` : `
+      <p class="lead">As fotos do ${esc(minha.nome)} estão prontas${album ? `: ${album.fotos} fotos para ver e baixar` : ""}. Aproveite e dê uma volta pelo mapa: as três casas ficam a poucos passos.</p>
+      <div class="palco-acoes"><a class="btn" href="${album ? "#album" : "#galerias"}">Ver minhas fotos</a><a class="btn btn-claro" href="#/">Conhecer as casas</a></div>` : `
       <p class="sobretitulo">Fotos dos eventos</p>
       <h1 class="titulo-palco">Cada festa,<br><em>uma memória.</em></h1>
       <p class="lead">Todo evento no Sorriso Baiano tem fotógrafo. Encontre o seu aqui e aproveite para conhecer as nossas casas.</p>
@@ -693,15 +735,16 @@
       const mes = new Date(g.data + "T12:00").toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
       return `<article class="galeria${grande ? " grande" : ""} rv" style="--pc:${CORES[id]}" data-busca="${esc((g.nome + " " + dataBR(g.data) + " " + c.nome).toLowerCase())}">
         <div class="g-capa"><div class="g-data"><b>${d}</b><span>${mes}</span><small>${a}</small></div><span class="g-tb">${baiana({ corpo: false, fixa: id })}</span><svg class="g-camera" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></div>
-        <div class="g-corpo"><span class="g-casa"><i></i>${c.nome}</span><h3>${esc(g.nome)}</h3><p>${dataBR(g.data)}${g.fotografo ? ` · Fotos: ${esc(g.fotografo)}` : ""}</p>
-          <div class="g-acoes"><a class="btn" ${g.link ? `href="${esc(g.link)}" target="_blank" rel="noopener noreferrer"` : `href="#" data-sem-link`}>Ver as fotos <span aria-hidden="true">↗</span></a>
+        <div class="g-corpo"><span class="g-casa"><i></i>${c.nome}</span><h3>${esc(g.nome)}</h3><p>${dataBR(g.data)}${g.album ? ` · ${g.fotos} fotos` : ""}${g.fotografo ? ` · Fotos: ${esc(g.fotografo)}` : ""}</p>
+          <div class="g-acoes">${g.album ? `<a class="btn" href="#/fotos/${slug(g)}">Ver as fotos</a>` : `<a class="btn" ${g.link ? `href="${esc(g.link)}" target="_blank" rel="noopener noreferrer"` : `href="#" data-sem-link`}>Ver as fotos <span aria-hidden="true">↗</span></a>`}
           <button class="g-copiar" type="button" data-copiar="${slug(g)}" aria-label="Copiar o link desta galeria"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Copiar link</span></button></div>
         </div></article>`;
     };
     $("#vista").innerHTML = `
     <div class="listra" aria-hidden="true"></div>
+    ${album ? albumSecao(album) : ""}
     <section class="secao estreita" id="galerias">
-      ${minha ? `<p class="rotulo rv">Seu evento</p><div class="g-minha">${card(minha, true)}</div>` : ""}
+      ${minha && !album ? `<p class="rotulo rv">Seu evento</p><div class="g-minha">${card(minha, true)}</div>` : ""}
       <p class="rotulo rv">${minha ? "Outros eventos" : "Galerias"}</p>
       <h2 class="grande rv">${minha ? "Mais noites <em>para lembrar.</em>" : "Encontre <em>o seu evento.</em>"}</h2>
       <label class="g-busca rv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="gBusca" placeholder="Busque pelo nome, data ou casa" aria-label="Buscar evento"></label>
@@ -724,6 +767,7 @@
       $$("#galeriasLista .galeria").forEach((g) => { const ok = g.dataset.busca.normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q); g.hidden = !ok; n += ok; });
       $("#gVazio").hidden = n > 0;
     });
+    if (album) montaAlbum(album);
     $$("[data-sem-link]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); avisa("<b>Prévia.</b> Aqui abre a galeria do fotógrafo. A equipe coloca o link de cada evento pela planilha."); }));
     $$("[data-copiar]").forEach((b) => b.addEventListener("click", async () => {
       const url = location.origin + location.pathname + "#/fotos/" + b.dataset.copiar;
@@ -961,7 +1005,7 @@
       const linhas = txt.trim().split(/\r?\n/).slice(1).map((l) => l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((c) => c.replace(/^"|"$/g, "").trim()));
       const g = linhas.filter(([nome, data, , link]) => nome && /^\d{4}-\d{2}-\d{2}$/.test(data) && /^https:\/\//.test(link || ""))
         .map(([nome, data, casa, link, fotografo]) => ({ nome, data, casa: D.casas[casa] ? casa : "beach-club", link, fotografo }));
-      if (g.length) D.galerias = g;
+      if (g.length) D.galerias = [...(D.galerias || []).filter((x) => x.album), ...g];
     } catch (e) { console.warn("Planilha de fotos indisponível, usando a lista local.", e); }
   }
 

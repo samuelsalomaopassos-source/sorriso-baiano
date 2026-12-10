@@ -200,6 +200,7 @@ window.SB = {
       quando: "Edições em 26/09 e 21/11 de 2026",
       resumo: "A Bahia encontra o Mediterrâneo sob a lua cheia. Música ao vivo, DJ, drinks autorais, petiscos, pizzas e sushis. Dress code off-white.",
       cta: "Quero saber da próxima",
+      fotos: "Ver as fotos das edições",
     },
     {
       id: "dolce-vita", casa: "cafe-bistro",
@@ -217,14 +218,19 @@ window.SB = {
     },
   ],
 
-  // Fotos dos eventos: cada evento ganha uma galeria do fotógrafo.
-  // Na versão oficial, entram pela planilha (aba "fotos": evento | data | casa | link | fotografo).
-  // Link direto para mandar aos convidados: site/#/fotos/<id> (o botão "Copiar link" monta para você).
+  // Fotos dos eventos. Dois jeitos:
+  // - álbum aqui no site: as fotos ficam em fotos/<album>/ (001.jpg... para ver e baixar, p/001.webp... miniaturas),
+  //   geradas a partir da pasta do Drive; "fotos" é quantas são e "drive" é a pasta com as originais em alta;
+  // - só o link de uma galeria de fora (campo "link"), que também pode vir da planilha (aba "fotos": evento | data | casa | link | fotografo).
+  // Evento sem álbum e sem link não aparece. Link direto para mandar aos convidados: site/#/fotos/<id> (o botão "Copiar link" monta).
+  // fotografo: nome para o crédito [A CONFIRMAR com a Carol]; vazio, não aparece.
   galerias: [
-    { nome: "Luau Bahia Mia · 2ª edição", data: "2026-11-21", casa: "beach-club", fotografo: "Fotógrafo do evento", link: "" },
-    { nome: "20º Festival Gastronômico de Prado", data: "2026-10-17", casa: "restaurante", fotografo: "Fotógrafo do evento", link: "" },
-    { nome: "Luau Bahia Mia · 1ª edição", data: "2026-09-26", casa: "beach-club", fotografo: "Fotógrafo do evento", link: "" },
-    { nome: "La Dolce Vita Baiana", data: "2026-08-15", casa: "cafe-bistro", fotografo: "Fotógrafo do evento", link: "" },
+    { nome: "Luau Bahia Mia · 2ª edição", data: "2026-11-21", casa: "beach-club", fotografo: "", link: "",
+      album: "luau-2", fotos: 88, drive: "https://drive.google.com/drive/folders/11YNZOvfJTyeP7riegGH7CWXE9PS5yemB" },
+    { nome: "20º Festival Gastronômico de Prado", data: "2026-10-17", casa: "restaurante", fotografo: "", link: "" },
+    { nome: "Luau Bahia Mia · 1ª edição", data: "2026-09-26", casa: "beach-club", fotografo: "", link: "",
+      album: "luau-1", fotos: 366, drive: "https://drive.google.com/drive/folders/1Z453OydFPeHI_Caz7ku1MmGUSIA7ETsV" },
+    { nome: "La Dolce Vita Baiana", data: "2026-08-15", casa: "cafe-bistro", fotografo: "", link: "" },
   ],
 
   // Monte seu evento: opções do atendimento exclusivo (a mensagem chega pronta no WhatsApp)

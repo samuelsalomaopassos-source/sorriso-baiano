@@ -5,8 +5,9 @@
 // - a página vem da rede primeiro (para pegar a versão nova); sem rede, ou se demorar, vem a guardada;
 // - a planilha do cardápio (Google), quando estiver ligada, vem da rede e a última fica guardada para usar sem internet.
 // Aberto como app (pelo ícone), o pwa.js guarda também o mapa nas quatro horas do dia.
+// Fica de fora: as fotos dos eventos (fotos/, centenas de MB) e os PDFs; vêm sempre da rede.
 // Só mude VERSAO quando mudar ESTE arquivo: a página, o CSS e o JS já se atualizam sozinhos pelo "?v=".
-const VERSAO = "2026-12-09";
+const VERSAO = "2026-12-10";
 const APP = "sb-app-v1", DADOS = "sb-dados-v1";
 const ESCOPO = new URL(self.registration.scope);
 const DADOS_HOST = /(^|\.)docs\.google\.com$|\.googleusercontent\.com$/;
@@ -56,6 +57,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (!u.pathname.startsWith(ESCOPO.pathname) || u.pathname === ESCOPO.pathname + "sw.js") return;
+  if (u.pathname.startsWith(ESCOPO.pathname + "fotos/") || /\.pdf$/i.test(u.pathname)) return;
   if (req.mode === "navigate") { e.respondWith(pagina(req)); return; }
   e.respondWith(u.searchParams.has("v") ? fixo(req) : renova(req, e));
 });
