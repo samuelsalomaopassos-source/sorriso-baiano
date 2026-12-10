@@ -449,6 +449,197 @@
     });
   });
 
+  /* ---------- carta do Beach Club: menu completo com abas, filtros e busca (na identidade do menu impresso) ---------- */
+  const semAcento = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  // Os filtros saem sozinhos do nome, da descrição e do grupo de cada item (sem acento): a planilha não precisa marcar nada.
+  const FILTROS = {
+    cozinha: [
+      ["baiano", "Bem baiano", "#c2410c", /acaraj|vatapa|moqueca|\bbobo\b|dende|\bsiri\b|carne de sol|carne seca|pirao|lambao|banana da terra|aipim|beiju|pimenta de cheiro|cocada|coalho/],
+      ["italiano", "Sotaque italiano", "#3f7d3a", /italia|alla |insalata|espaguete|parmegiana/],
+      ["camarao", "Camarão", "#e8743b", /camarao/],
+      ["peixe", "Peixe", "#1f4fa0", /peixe|bacalhau/],
+      ["mar", "Frutos do mar", "#1b8f8a", /polvo|\blula\b|mexilh|\bsiri\b|vieira|lagosta|mariscada/],
+      ["carne", "Carnes", "#8e2233", /mignon|picanha|carne|costela/],
+      ["vegano", "Vegano", "#5c8a2e", /vegan/],
+    ],
+    bar: [
+      ["gin", "Gin", "#3f7d3a", /\bgin\b|g&t|tanqueray|beefeater|hendricks/],
+      ["vodca", "Vodca", "#2f6db5", /vodca|vodka|smirnoff|absolut/],
+      ["cachaca", "Cachaça", "#b58a1b", /cachaca|caipirinha|matriarca|seleta/],
+      ["rum", "Rum", "#8b5a2b", /\brum\b|bacardi|zacapa/],
+      ["whisky", "Whisky", "#a8641c", /whisk|buchanan|old par/],
+      ["aperol", "Aperol", "#e0662d", /aperol|espumante|spritz/],
+      ["licor", "Licores", "#7a4a9e", /licor|limoncello|triple sec|curacau/],
+      ["cerveja", "Cerveja", "#c99a2e", /cerveja|long neck|corona|coronita|heineken|stella|amstel/],
+      ["sem", "Sem álcool", "#d6457a", /sem alcool|soft drink|\bzero\b/],
+    ],
+  };
+  const icoBusca = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>`;
+  const icoTaca = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-4 4.9V16h3.5v2h-9v-2H11v-3.1A5 5 0 0 1 7 8V3Zm-3 1h2v4.2A3 3 0 0 1 4 5.6V4Zm14 0h2v1.6a3 3 0 0 1-2 2.6V4ZM6.5 19.5h11V21h-11z"/></svg>`;
+
+  const cartaSecao = (id, c) => {
+    const k = c.carta, f = k.folheto, enf = `${k.pasta}/enfeites`;
+    return `
+    <section class="secao carta" id="cardapio" aria-labelledby="cbTitulo">
+      <div class="cb-papel">
+        <img class="cb-enf cb-limoes" src="${enf}/limoes-ramo.webp" alt="" width="281" height="401" loading="lazy" decoding="async">
+        <img class="cb-enf cb-bug-canto" src="${enf}/buganvilia-canto.webp" alt="" width="554" height="384" loading="lazy" decoding="async">
+        <img class="cb-enf cb-bug-lado" src="${enf}/buganvilia-lado.webp" alt="" width="162" height="662" loading="lazy" decoding="async">
+        <img class="cb-enf cb-pincel" src="${enf}/pincelada.webp" alt="" width="413" height="228" loading="lazy" decoding="async">
+        <header class="cb-topo">
+          <p class="cb-orn rv" aria-hidden="true"><i></i><b></b><i></i></p>
+          <h2 class="cb-menu rv" id="cbTitulo">Menu<span class="sr"> do ${esc(c.nomeCompleto)}</span></h2>
+          <p class="cb-regua rv" aria-hidden="true"></p>
+          <p class="cb-lema rv">Exclusivo como você</p>
+          <p class="cb-intro rv">Gastronomia baiana com sotaque mediterrâneo. Escolha uma parte do menu, filtre pelo que tem no prato ou no copo, ou busque pelo nome.</p>
+        </header>
+        <span class="cb-ancora" id="cbControles"></span>
+        <div class="cb-abas"><div class="cb-trilho" role="tablist" aria-label="Partes do menu"></div></div>
+        <div class="cb-filtros">
+          <div class="cb-chips" role="group" aria-label="Filtrar o menu"></div>
+          <label class="cb-busca"><span class="sr">Buscar no menu</span>${icoBusca}<input type="search" id="cbBusca" placeholder="Buscar: gin, camarão, morango…" autocomplete="off" enterkeyhint="search"></label>
+        </div>
+        <div class="cb-painel" id="cbPainel" role="tabpanel" tabindex="-1"></div>
+        <p class="sr" id="cbStatus" aria-live="polite"></p>
+        <footer class="cb-pe">
+          <p class="cb-taxas">${(k.rodape || []).map(esc).join('<span aria-hidden="true"> · </span>')}</p>
+          <div class="cb-pe-acoes">
+            <a class="ev-folheto cb-folheto" href="${f.pdf}" target="_blank" rel="noopener" data-folheto="${id}"><img src="${f.pasta}/capa-p.webp" alt="" width="40" height="57" loading="lazy"><span><b>Folhear o menu impresso</b><small>${f.paginas} páginas, como na mesa</small></span></a>
+            <a class="cb-pdf" href="${f.pdf}" download="menu-sorriso-baiano-beach-club.pdf">Baixar o PDF</a>
+          </div>
+        </footer>
+      </div>
+    </section>`;
+  };
+
+  function montaCarta(id) {
+    const c = D.casas[id], k = c.carta, raiz = $("#cardapio");
+    if (!raiz) return;
+    // blocos vindos da planilha sem "aba" viram uma aba cada (pelo nome da seção)
+    const blocos = c.cardapio.map((b) => ({ ...b, aba: b.aba || b.secao || "Menu" }));
+    const abas = (k.abas || []).filter((a) => blocos.some((b) => b.aba === a.nome));
+    for (const b of blocos) if (!abas.some((a) => a.nome === b.aba)) abas.push({ nome: b.aba, parte: /drink|bebida|bar|bibit/i.test(b.aba) ? "bar" : "cozinha" });
+    const parteDe = (aba) => abas.find((a) => a.nome === aba)?.parte === "bar" ? "bar" : "cozinha";
+    const itens = blocos.flatMap((b, bi) => b.itens.map(([nome, desc, preco, extra]) => {
+      const parte = parteDe(b.aba), txt = semAcento(`${b.secao} | ${nome} | ${desc}`);
+      return { bi, aba: b.aba, parte, nome, desc, preco, img: extra?.img, selo: extra?.selo, busca: semAcento(`${b.aba} ${b.secao} ${nome} ${desc}`), tags: FILTROS[parte].filter((x) => x[3].test(txt)).map((x) => x[0]) };
+    }));
+    const filtro = (parte, cod) => FILTROS[parte].find((x) => x[0] === cod);
+    const st = { aba: abas[0].nome, parte: parteDe(abas[0].nome), filtro: null, busca: "" };
+
+    // abas (refeitas se a planilha trouxer outras)
+    $(".cb-trilho", raiz).innerHTML = abas.map((a, i) => `<button type="button" role="tab" id="cbAba${i}" aria-controls="cbPainel" aria-selected="false" tabindex="-1" data-aba="${esc(a.nome)}">${esc(a.nome)}</button>`).join("");
+    const botoesAba = $$(".cb-abas [role=tab]", raiz), painel = $("#cbPainel"), busca = $("#cbBusca");
+
+    const marcas = (it) => it.parte === "bar" && it.tags.length ? `<span class="cb-marcas" aria-hidden="true">${it.tags.map((t) => { const x = filtro("bar", t); return `<i class="cb-flor" style="--fc:${x[2]}" title="${x[1]}"></i>`; }).join("")}</span>` : "";
+    // a última palavra vai junto com as florzinhas, para elas nunca ficarem sozinhas numa linha
+    const nome = (it) => { const m = marcas(it), n = esc(it.nome); if (!m) return n; const k = n.lastIndexOf(" "); return `${n.slice(0, k + 1)}<span class="cb-nw">${n.slice(k + 1)}${m}</span>`; };
+    const preco = (p) => p == null || Number.isNaN(p) ? "" : `<span class="cb-pr"><small>R$</small>&nbsp;${brl(p)}</span>`;
+    const itemHtml = (it) => it.img
+      ? `<li class="cb-drink"><span class="cb-copo"><img src="${k.pasta}/drinks/${it.img}.webp" alt="" loading="lazy" decoding="async"></span><span class="cb-dt"><b class="cb-nome">${nome(it)}</b>${it.desc ? `<span class="cb-desc">${esc(it.desc)}</span>` : ""}${it.selo ? `<span class="cb-selo">${icoTaca}${esc(it.selo)}</span>` : ""}${preco(it.preco)}</span></li>`
+      : `<li class="cb-item"><span class="cb-linha"><b class="cb-nome">${nome(it)}</b><i aria-hidden="true"></i>${preco(it.preco)}</span>${it.desc ? `<span class="cb-desc">${esc(it.desc)}</span>` : ""}</li>`;
+    const grupos = (lista) => {
+      const m = new Map();
+      for (const it of lista) (m.get(it.bi) || m.set(it.bi, []).get(it.bi)).push(it);
+      return [...m].map(([bi, its]) => ({ b: blocos[bi], its }));
+    };
+    const grupoHtml = ({ b, its }, comAba) => {
+      const titulo = b.secao && b.secao !== b.aba ? b.secao : "";
+      return `<section class="cb-grupo${titulo || comAba ? "" : " sem-titulo"}">
+        ${comAba ? `<p class="cb-onde">${esc(b.aba)}</p>` : ""}${titulo || (comAba && b.secao) ? `<h3>${esc(b.secao)}</h3>` : ""}
+        ${b.nota && !comAba ? `<p class="cb-nota">${esc(b.nota)}</p>` : ""}
+        <ul class="${its.some((x) => x.img) ? "cb-drinks" : "cb-lista"}">${its.map(itemHtml).join("")}</ul>
+      </section>`;
+    };
+    const conta = (n) => `${n} ${n === 1 ? "item" : "itens"}`;
+    const cabResultado = (rot) => `<div class="cb-res"><p>${rot}</p><button type="button" class="cb-limpa" data-limpa>Ver o menu por partes <span aria-hidden="true">×</span></button></div>`;
+
+    const desenhaChips = () => {
+      $(".cb-chips", raiz).innerHTML = FILTROS[st.parte].map(([cod, nome, cor]) => {
+        const n = itens.filter((x) => x.parte === st.parte && x.tags.includes(cod)).length;
+        return n ? `<button type="button" class="cb-chip" data-filtro="${cod}" aria-pressed="false" style="--fc:${cor}"><i class="cb-flor" aria-hidden="true"></i>${nome}<small aria-label="${conta(n)}">${n}</small></button>` : "";
+      }).join("");
+    };
+    const desenha = (anima = true) => {
+      let html, status;
+      if (st.busca) {
+        // cada palavra digitada precisa começar uma palavra do item ("gin" acha Gin Tônica, mas não Cerveja Original)
+        const termos = semAcento(st.busca).split(/\s+/).filter(Boolean).map((t) => new RegExp("(^|[^a-z0-9])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+        const r = itens.filter((x) => termos.every((t) => t.test(x.busca)));
+        status = r.length ? `${conta(r.length)} com “${esc(st.busca)}”` : `Nada com “${esc(st.busca)}”`;
+        html = r.length ? cabResultado(status) + grupos(r).map((g) => grupoHtml(g, true)).join("")
+          : `<div class="cb-vazio"><p>Nada com “${esc(st.busca)}” no menu.</p><p>Experimente ${["gin", "moqueca", "morango", "sem álcool"].map((s) => `<button type="button" data-sugere="${s}">${s}</button>`).join(", ")}.</p></div>`;
+      } else if (st.filtro) {
+        const x = filtro(st.parte, st.filtro), r = itens.filter((i) => i.parte === st.parte && i.tags.includes(st.filtro));
+        status = `${x[1]}: ${conta(r.length)} ${st.parte === "bar" ? "no bar" : "na cozinha"}`;
+        html = cabResultado(`<i class="cb-flor" style="--fc:${x[2]}" aria-hidden="true"></i>${status}`) + grupos(r).map((g) => grupoHtml(g, true)).join("");
+      } else {
+        const a = abas.find((x) => x.nome === st.aba), r = itens.filter((x) => x.aba === st.aba);
+        status = `${a.nome}: ${conta(r.length)}`;
+        html = `<header class="cb-cab-aba"><p class="cb-script">${esc(a.nome)}${a.it ? `<span aria-hidden="true">|</span><i lang="it">${esc(a.it)}</i>` : ""}</p>${a.sub ? `<p class="cb-sub-aba">${esc(a.sub)}</p>` : ""}</header>`
+          + grupos(r).map((g) => grupoHtml(g, false)).join("");
+      }
+      painel.innerHTML = html;
+      $("#cbStatus").textContent = status.replace(/<[^>]+>/g, "");
+      const livre = !st.busca && !st.filtro;
+      botoesAba.forEach((b) => { const esta = b.dataset.aba === st.aba; b.setAttribute("aria-selected", String(livre && esta)); b.tabIndex = esta ? 0 : -1; });
+      const atual = botoesAba.find((b) => b.dataset.aba === st.aba);
+      if (atual) painel.setAttribute("aria-labelledby", atual.id);
+      $$(".cb-chip", raiz).forEach((b) => b.setAttribute("aria-pressed", String(!st.busca && b.dataset.filtro === st.filtro)));
+      raiz.classList.toggle("filtrando", !livre);
+      if (anima && !reduz) { painel.classList.remove("entra"); void painel.offsetWidth; painel.classList.add("entra"); }
+    };
+    // ao trocar de parte ou de filtro, a barra de abas encosta no topo e a lista aparece logo abaixo
+    // (só rola se a pessoa já tinha descido pelo menu ou se a lista nova ficou fora da tela)
+    const voltaAoTopo = () => {
+      const abasEl = $(".cb-abas", raiz), margem = parseFloat(getComputedStyle(abasEl).marginTop) || 0;
+      const dy = $("#cbControles").getBoundingClientRect().top + margem - $("#topo").offsetHeight;
+      if (dy < -2 || painel.getBoundingClientRect().top > innerHeight * 0.62) scrollBy({ top: dy, behavior: reduz ? "auto" : "smooth" });
+    };
+    const centraAba = (b) => { const t = b.parentElement; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: reduz ? "auto" : "smooth" }); };
+    const escolheAba = (nome, foco) => {
+      const b = botoesAba.find((x) => x.dataset.aba === nome);
+      const mudouParte = parteDe(nome) !== st.parte;
+      Object.assign(st, { aba: nome, parte: parteDe(nome), filtro: null, busca: "" });
+      busca.value = "";
+      if (mudouParte) desenhaChips();
+      desenha();
+      if (b) { if (foco) b.focus({ preventScroll: true }); centraAba(b); }
+      voltaAoTopo();
+    };
+
+    $(".cb-abas", raiz).addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) escolheAba(b.dataset.aba); });
+    $(".cb-abas", raiz).addEventListener("keydown", (e) => {
+      const i = botoesAba.findIndex((b) => b.dataset.aba === st.aba);
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: botoesAba.length - 1 }[e.key];
+      if (j == null) return;
+      e.preventDefault();
+      escolheAba(botoesAba[(j + botoesAba.length) % botoesAba.length].dataset.aba, true);
+    });
+    $(".cb-chips", raiz).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-filtro]");
+      if (!b) return;
+      st.filtro = st.filtro === b.dataset.filtro && !st.busca ? null : b.dataset.filtro;
+      st.busca = ""; busca.value = "";
+      desenha();
+      voltaAoTopo();
+    });
+    let espera;
+    busca.addEventListener("input", () => {
+      clearTimeout(espera);
+      espera = setTimeout(() => { st.busca = busca.value.trim(); if (st.busca) st.filtro = null; desenha(false); }, 140);
+    });
+    busca.addEventListener("keydown", (e) => { if (e.key === "Escape" && busca.value) { busca.value = ""; st.busca = ""; desenha(false); } });
+    painel.addEventListener("click", (e) => {
+      if (e.target.closest("[data-limpa]")) { st.filtro = null; st.busca = ""; busca.value = ""; desenha(); voltaAoTopo(); return; }
+      const s = e.target.closest("[data-sugere]");
+      if (s) { busca.value = s.dataset.sugere; st.busca = s.dataset.sugere; desenha(false); busca.focus(); }
+    });
+
+    desenhaChips();
+    desenha(false);
+  }
+
   /* ---------- vistas ---------- */
   const pratoCard = (id, i) => {
     const p = D.pratos[id], c = D.casas[p.casa];
@@ -810,7 +1001,7 @@
       </div>
     </section>
 
-    <section class="secao cardapio-wrap" id="cardapio">
+    ${c.carta ? cartaSecao(id, c) : `<section class="secao cardapio-wrap" id="cardapio">
       <div style="max-width:1180px;margin:0 auto">
         <p class="rotulo rv">Cardápio</p>
         <h2 class="grande rv">${id === "cafe-bistro" ? "Do café à <em>trattoria.</em>" : id === "beach-club" ? "Sabores de <em>frente para o mar.</em>" : "Comida baiana, <em>sotaque mediterrâneo.</em>"}</h2>
@@ -818,7 +1009,7 @@
         <div class="menu-grade" id="menuGrade"></div>
         ${c.cardapioNota ? `<div class="menu-nota rv"><span>ⓘ</span><span><b>Prévia.</b> ${c.cardapioNota}</span></div>` : ""}
       </div>
-    </section>
+    </section>`}
 
     ${c.pratos?.length ? `<section class="secao estreita"><p class="rotulo rv">Histórias no prato</p><h2 class="grande rv">Criações <em>com nome próprio.</em></h2><div class="pratos">${c.pratos.map(pratoCard).join("")}</div></section>` : ""}
 
@@ -840,7 +1031,7 @@
       $("#menuGrade").innerHTML = secoes.map((s) => `<div class="menu-secao"><h3>${esc(s.secao)}</h3>${s.itens.map(([n, d, p]) => `<div class="menu-item"><b>${esc(n)}</b>${p != null && !Number.isNaN(p) ? `<span class="pr"><small>R$</small>${brl(p)}</span>` : "<i></i>"}${d ? `<span>${esc(d)}</span>` : ""}</div>`).join("")}</div>`).join("");
     };
     const turnoInicial = turnos.length > 1 && ["por-do-sol", "noite"].includes(horaAtual) ? "noite" : "dia";
-    desenhaMenu(turnoInicial);
+    if (c.carta) montaCarta(id); else desenhaMenu(turnoInicial);
     $$(".turnos button").forEach((b) => {
       b.setAttribute("aria-pressed", String(b.dataset.turno === turnoInicial));
       b.addEventListener("click", () => { $$(".turnos button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); desenhaMenu(b.dataset.turno); });
@@ -933,12 +1124,13 @@
     const h = location.hash.replace(/^#\/?/, "");
     const [p, sub] = h.split("/");
     if (PAGINAS[p]) return { casa: "universo", pagina: p, sub: sub ? decodeURIComponent(sub) : null, ancora: null };
+    if (D.casas[p] && sub) return { casa: p, pagina: null, ancora: sub, fixa: true }; // ex.: #/beach-club/cardapio (QR code das mesas)
     return { casa: D.casas[h] ? h : "universo", pagina: null, ancora: D.casas[h] || h === "" ? null : h };
   }
   let atual = null;
   function navega() {
-    const { casa, ancora, pagina, sub } = rota();
-    if (ancora && atual) { const el = document.getElementById(ancora); if (el) el.scrollIntoView({ behavior: reduz ? "auto" : "smooth" }); return; }
+    const { casa, ancora, pagina, sub, fixa } = rota();
+    if (ancora && atual && (!fixa || casa === atual)) { const el = document.getElementById(ancora); if (el) el.scrollIntoView({ behavior: reduz ? "auto" : "smooth" }); return; }
     const chave = pagina ? pagina + (sub ? "/" + sub : "") : casa;
     const mudou = chave !== atual;
     atual = chave;
