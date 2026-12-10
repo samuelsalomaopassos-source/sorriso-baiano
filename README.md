@@ -12,7 +12,20 @@ Prévia: está com `noindex` e `robots.txt` bloqueando o Google até a aprovaç�
 
 Feito por OFFSET studio.
 
+## Cardápio do Beach Club (a carta)
+- Transcrito do menu impresso de dez/2026 para `data.js` (`casas["beach-club"].carta` e `.cardapio`): 6 abas, 125 itens.
+- Cada grupo: `{ aba, secao, nota, itens: [[nome, descrição, preço, { img, selo }]] }`. Seção vazia = grupo sem título,
+  separado por pontilhado, como no impresso. `img` = ilustração em `cardapio/beach-club/drinks/<img>.webp`; `selo` = prêmio.
+- Os filtros (gin, whisky, camarão, bem baiano...) saem sozinhos do nome, da descrição e da seção de cada item (`FILTROS`, no app.js).
+- "Folhear o menu impresso" abre as 12 páginas de `cardapio/beach-club/paginas/` no visor; o PDF é `menu-beach-club.pdf`.
+- QR code das mesas: `<site>/#/beach-club/cardapio` abre a casa direto no menu (vale `#/<casa>/cardapio` para as outras).
+- Planilha: o carregador (`carregaPlanilha`) ainda agrupa só por `secao` e não lê aba, ilustração nem selo.
+  Antes de ligar a planilha para o Beach Club, acrescentar as colunas `aba, img, selo`.
+
 ## Fotos dos eventos (página #/fotos)
+- Álbum no próprio site: em `galerias` (data.js), `album` é a pasta em `fotos/` (`001.jpg`... para ver e baixar,
+  `p/001.webp`... miniaturas), `fotos` é quantas são e `drive` é a pasta com as originais em alta. O app instalado
+  não guarda as fotos nem os PDFs (vêm sempre da rede).
 - Cada evento entra como uma galeria: nome, data, casa, link do fotógrafo e nome do fotógrafo.
 - Na prévia, a lista fica em `data.js` (`galerias`). Na versão oficial, use uma aba "fotos" na planilha,
   publicada como CSV, com as colunas `evento | data (AAAA-MM-DD) | casa | link | fotografo`, e cole o link em `CONFIG.galeriasCsv` (app.js).
