@@ -15,7 +15,6 @@ window.SB = {
       ordem: 1,
       nome: "Café & Bistrô",
       nomeCompleto: "Sorriso Baiano Café & Bistrô",
-      momento: "manhã",
       rotulo: "Café, afeto & Bahia",
       tagline: "O dia começa sem pressa. À noite, a Itália chega à mesa.",
       onde: "Shopping Guaratiba",
@@ -89,7 +88,6 @@ window.SB = {
       ordem: 2,
       nome: "Restaurante",
       nomeCompleto: "Restaurante Sorriso Baiano",
-      momento: "tarde",
       rotulo: "O primeiro do universo · desde 2013",
       tagline: "Cozinha contemporânea com alma baiana e sotaque mediterrâneo.",
       onde: "Praia de Guaratiba",
@@ -122,7 +120,6 @@ window.SB = {
       ordem: 3,
       nome: "Beach Club",
       nomeCompleto: "Sorriso Baiano Beach Club",
-      momento: "noite",
       rotulo: "Exclusividade à beira-mar",
       tagline: "Pés na areia de dia. Lua cheia, música e brinde à noite.",
       onde: "Na areia da Praia de Guaratiba",
@@ -221,7 +218,7 @@ window.SB = {
   ],
 
   historia: [
-    ["1999", "11 de setembro. Carol chega a Guaratiba para uma entrevista de trabalho e encontra, sem saber, a cozinha italiana que mudaria o rumo da sua vida."],
+    ["1999", "11 de setembro. Carol chega a Guaratiba para uma entrevista de trabalho e encontra, sem saber, a cultura italiana que mudaria o rumo da sua vida."],
     ["2013", "Nasce o Restaurante Sorriso Baiano, na Praia de Guaratiba. O primeiro do universo."],
     ["2021", "Primeira participação no Festival Gastronômico de Prado, e o primeiro título de Melhor Atendimento."],
     ["2024", "1º e 2º lugar em atendimento no Festival."],

@@ -142,7 +142,7 @@
     $("#pinos").innerHTML = ORDEM.map((id) => {
       const c = D.casas[id], [x, y] = META[id].anchor;
       return `<button class="pino" type="button" data-ir="${id}" style="left:${x}%;top:${y}%;--pc:${CORES[id]}" aria-label="Entrar no ${c.nomeCompleto}">
-        <span class="pino-tb"><span class="anel"></span>${baiana({ corpo: false, fixa: id, retrato: true })}</span><span>${c.nome}<small>${c.momento}</small></span></button>`;
+        <span class="pino-tb"><span class="anel"></span>${baiana({ corpo: false, fixa: id, retrato: true })}</span><span>${c.nome}</span></button>`;
     }).join("");
     $$(".pino").forEach((p) => p.addEventListener("click", () => (location.hash = "#/" + p.dataset.ir)));
     // baleia — detalhe escondido
@@ -321,7 +321,7 @@
       const c = D.casas[id], wa = c.reserva.tipo === "whatsapp";
       return `<a class="folha-op" style="--pc:${CORES[id]}" href="${linkReserva(id)}" target="_blank" rel="noopener noreferrer">
         <span class="o-tb">${baiana({ corpo: false, fixa: id })}</span>
-        <span><b>${c.nome}</b><span>${c.onde} · ${c.momento}</span></span>
+        <span><b>${c.nome}</b><span>${c.onde}</span></span>
         <em>WhatsApp →</em></a>`;
     }).join("") + `<a class="folha-evento" href="#/eventos" data-fechar>Vai fazer um evento ou festa? <b>Monte o seu aqui →</b></a>`;
     $("#folha").hidden = false;
@@ -376,10 +376,10 @@
     <section class="secao estreita" id="casas">
       <p class="rotulo rv">O universo</p>
       <h2 class="grande rv">Uma baiana, <em>três jeitos</em> de receber.</h2>
-      <p class="texto rv">Repare no turbante: em cada casa ele muda de cor. Turquesa no Restaurante, laranja e azul no Beach Club, vinho no Café. A mesma alma, o mesmo cuidado, em três momentos do dia em Guaratiba.</p>
+      <p class="texto rv">Repare no turbante: em cada casa ele muda de cor. Turquesa no Restaurante, laranja e azul no Beach Club, vinho no Café. A mesma alma, o mesmo cuidado, nas três casas de Guaratiba.</p>
       <div class="casas">${ORDEM.map((id) => { const c = D.casas[id]; return `
         <a class="casa-card rv" href="#/${id}" style="--cc:${CORES[id]}">
-          <div class="cc-topo"><div class="toldo"></div><span class="cc-momento">de ${c.momento}</span><span class="cc-disco" aria-hidden="true"></span><div class="cc-baiana">${baiana({ fixa: id })}</div></div>
+          <div class="cc-topo"><div class="toldo"></div><span class="cc-disco" aria-hidden="true"></span><div class="cc-baiana">${baiana({ fixa: id })}</div></div>
           <div class="cc-corpo"><span class="cc-onde">${c.onde}</span><h3>${c.nome}</h3><p>${c.tagline}</p><span class="cc-ir">Entrar na casa <span>→</span></span></div>
         </a>`; }).join("")}</div>
     </section>
@@ -422,7 +422,7 @@
           <h2 class="grande rv">A Bahia que encontrou <em>a Itália.</em></h2>
           <p class="citacao rv">“Há histórias que mudam o rumo da nossa vida sem que a gente perceba.”</p>
           <p class="mao rv">— Carol, chef e fundadora</p>
-          <p class="texto rv">Em 1999, uma entrevista de trabalho trouxe a Carol a Guaratiba e a uma cozinha italiana. Dali nasceu o sotaque mediterrâneo que hoje mora em cada casa do Sorriso Baiano, ao lado do dendê, do coco e do peixe fresco da costa.</p>
+          <p class="texto rv">Em 1999, uma entrevista de trabalho trouxe a Carol a Guaratiba e à cultura italiana. Dali nasceu o sotaque mediterrâneo que hoje mora em cada casa do Sorriso Baiano, ao lado do dendê, do coco e do peixe fresco da costa.</p>
           <div class="selo rv"><span class="selo-ico">1º</span><span><b>Melhor Atendimento</b><span>Festival Gastronômico de Prado, desde a primeira participação</span></span></div>
         </div>
         <ol class="linha-tempo">${D.historia.map(([a, t]) => `<li class="rv"><b>${a}</b><p>${t}</p></li>`).join("")}</ol>
@@ -593,7 +593,7 @@
     <section class="secao estreita" style="padding-top:0">
       <p class="rotulo rv">Enquanto você está aqui</p>
       <h2 class="grande rv">Conheça <em>as três casas.</em></h2>
-      <div class="outras tres">${ORDEM.map((o) => { const oc = D.casas[o]; return `<a class="outra rv" href="#/${o}" style="--pc:${CORES[o]}"><span class="o-tb">${baiana({ corpo: false, fixa: o })}</span><span><small>${oc.onde} · ${oc.momento}</small><b>${oc.nomeCompleto}</b></span></a>`; }).join("")}</div>
+      <div class="outras tres">${ORDEM.map((o) => { const oc = D.casas[o]; return `<a class="outra rv" href="#/${o}" style="--pc:${CORES[o]}"><span class="o-tb">${baiana({ corpo: false, fixa: o })}</span><span><small>${oc.onde}</small><b>${oc.nomeCompleto}</b></span></a>`; }).join("")}</div>
       <div class="celebre-faixa rv" style="margin-top:28px">
         <div><p class="rotulo">Atendimento exclusivo</p><h3>Que tal o próximo evento ser o seu?</h3><p>Monte em poucos toques e fale direto com a equipe.</p></div>
         <a class="btn" href="#/eventos">Montar meu evento →</a>
@@ -669,7 +669,7 @@
 
     <section class="secao estreita" style="padding-top:0">
       <p class="rotulo rv">Atravesse a passarela</p>
-      <div class="outras">${outras.map((o) => { const oc = D.casas[o]; return `<a class="outra rv" href="#/${o}" style="--pc:${CORES[o]}"><span class="o-tb">${baiana({ corpo: false, fixa: o })}</span><span><small>${oc.onde} · ${oc.momento}</small><b>${oc.nomeCompleto}</b></span></a>`; }).join("")}</div>
+      <div class="outras">${outras.map((o) => { const oc = D.casas[o]; return `<a class="outra rv" href="#/${o}" style="--pc:${CORES[o]}"><span class="o-tb">${baiana({ corpo: false, fixa: o })}</span><span><small>${oc.onde}</small><b>${oc.nomeCompleto}</b></span></a>`; }).join("")}</div>
     </section>`;
 
     const desenhaMenu = (turno) => {
