@@ -307,11 +307,11 @@
   function ajustaAlturaMovel() { document.documentElement.style.setProperty("--mh", movel() ? Math.round(innerWidth * (rota().casa === "universo" ? 0.88 : 0.8)) + "px" : "62vw"); }
 
   /* ---------- reservas ---------- */
-  function linkReserva(id, ctx = "") {
+  function linkReserva(id, ctx = "", numero = "") {
     const c = D.casas[id];
-    if (c.reserva.tipo === "whatsapp") {
+    if (c.reserva.tipo === "whatsapp" || numero) {
       const msg = encodeURIComponent(`Olá! Vim pelo site do Sorriso Baiano e quero reservar no ${c.nome}${ctx ? " — " + ctx : ""}.`);
-      return `https://wa.me/${c.reserva.alvo}?text=${msg}`;
+      return `https://wa.me/${numero || c.reserva.alvo}?text=${msg}`;
     }
     return `https://ig.me/m/${c.reserva.alvo}`;
   }
@@ -339,6 +339,116 @@
   let ta;
   function avisa(html) { const a = $("#aviso"); a.innerHTML = html; a.classList.add("on"); clearTimeout(ta); ta = setTimeout(() => a.classList.remove("on"), 5200); }
 
+  /* ---------- visor: o folder do camarote e as fotos dos eventos, em tela cheia ---------- */
+  // Desliza para o lado (ou setas e teclado). Só a imagem atual e as vizinhas ficam carregadas, então um álbum
+  // de 366 fotos não pesa a memória do celular. O "voltar" do celular fecha o visor em vez de sair da página.
+  const ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const vs = { el: null, itens: [], i: -1, acoes: null, volta: null, arquivo: null, prep: 0 };
+  function montaVisor() {
+    if (vs.el) return;
+    const el = document.createElement("div");
+    el.className = "visor"; el.hidden = true;
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "vsTitulo");
+    el.innerHTML = `<div class="vs-topo"><p class="vs-titulo" id="vsTitulo"></p><span class="vs-cont" id="vsCont"></span>
+        <button class="vs-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="vs-trilho" id="vsTrilho"></div>
+      <button class="vs-seta vs-ant" type="button" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="vs-seta vs-prox" type="button" aria-label="Próxima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="vs-acoes" id="vsAcoes"></div>`;
+    document.body.appendChild(el);
+    vs.el = el;
+    const t = $("#vsTrilho");
+    let raf = 0;
+    t.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => mostra(Math.round(t.scrollLeft / Math.max(1, t.clientWidth)))); }, { passive: true });
+    $(".vs-x", el).addEventListener("click", () => fechaVisor());
+    $(".vs-ant", el).addEventListener("click", () => passa(-1));
+    $(".vs-prox", el).addEventListener("click", () => passa(1));
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); passa(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); passa(-1); }
+      else if (e.key === "Escape") { e.preventDefault(); fechaVisor(); }
+      else if (e.key === "Tab") { // o foco não sai do visor enquanto ele está aberto
+        const f = $$("button:not(:disabled), a[href]", el).filter((x) => x.offsetParent !== null);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    addEventListener("resize", () => { if (!el.hidden) t.scrollLeft = vs.i * t.clientWidth; });
+    addEventListener("popstate", () => { if (!el.hidden) fechaVisor(true); });
+    // no iPhone e no iPad, "Baixar foto" abre o compartilhar, que tem "Salvar imagem" (vai direto para as Fotos)
+    el.addEventListener("click", async (e) => {
+      const a = e.target.closest("[data-baixar]");
+      if (!a || !vs.arquivo || vs.arquivo.it !== vs.itens[vs.i]) return; // sem o arquivo pronto, segue o download normal
+      e.preventDefault();
+      try { await navigator.share({ files: [vs.arquivo.f] }); } catch (_) { /* cancelou */ }
+    });
+  }
+  function abreVisor({ titulo, itens, i = 0, acoes }) {
+    montaVisor();
+    Object.assign(vs, { itens, acoes, i: -1, volta: document.activeElement, arquivo: null });
+    $("#vsTitulo").textContent = titulo;
+    const t = $("#vsTrilho");
+    t.innerHTML = itens.map((it) => `<figure class="vs-slide"><img alt="${esc(it.alt || "")}" decoding="async"></figure>`).join("");
+    vs.el.classList.toggle("so-uma", itens.length < 2);
+    vs.el.hidden = false;
+    document.documentElement.classList.add("visor-aberto");
+    t.scrollLeft = i * t.clientWidth;
+    mostra(i);
+    $(".vs-x", vs.el).focus();
+    history.pushState({ visor: 1 }, "");
+  }
+  function fechaVisor(peloVoltar) {
+    if (!vs.el || vs.el.hidden) return;
+    clearTimeout(vs.prep);
+    vs.el.hidden = true;
+    $("#vsTrilho").innerHTML = "";
+    document.documentElement.classList.remove("visor-aberto");
+    vs.volta?.focus?.({ preventScroll: true });
+    if (!peloVoltar && history.state?.visor) history.back();
+  }
+  function passa(d) {
+    const t = $("#vsTrilho"), alvo = Math.max(0, Math.min(vs.itens.length - 1, vs.i + d));
+    t.scrollTo({ left: alvo * t.clientWidth, behavior: reduz ? "auto" : "smooth" });
+  }
+  function mostra(i) {
+    i = Math.max(0, Math.min(vs.itens.length - 1, i));
+    if (i === vs.i) return;
+    vs.i = i;
+    $$("#vsTrilho img").forEach((img, k) => {
+      const perto = k >= i - 1 && k <= i + 2;
+      if (perto && !img.getAttribute("src")) img.src = vs.itens[k].src;
+      else if (!perto && img.getAttribute("src")) img.removeAttribute("src");
+    });
+    $("#vsCont").textContent = `${i + 1} de ${vs.itens.length}`;
+    $(".vs-ant", vs.el).disabled = i === 0;
+    $(".vs-prox", vs.el).disabled = i === vs.itens.length - 1;
+    $("#vsAcoes").innerHTML = vs.acoes(vs.itens[i], i);
+    clearTimeout(vs.prep); vs.arquivo = null;
+    const it = vs.itens[i];
+    if (ehIOS && it.baixar && navigator.canShare) vs.prep = setTimeout(async () => {
+      try {
+        const b = await (await fetch(it.baixar)).blob(), f = new File([b], it.nome, { type: b.type || "image/jpeg" });
+        if (vs.itens[vs.i] === it && navigator.canShare({ files: [f] })) vs.arquivo = { it, f };
+      } catch (_) { /* fica o download normal */ }
+    }, 350);
+  }
+  // "Conhecer o camarote": o folder abre no visor; sem JavaScript, o link abre o PDF
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-folheto]"), id = a?.dataset.folheto;
+    const ev = a && D.eventos.find((x) => x.id === id), casa = a && !ev && D.casas[id];
+    const f = ev?.folheto || casa?.carta?.folheto;
+    if (!f) return;
+    e.preventDefault();
+    abreVisor({
+      titulo: f.titulo,
+      itens: Array.from({ length: f.paginas }, (_, k) => ({ src: `${f.pasta}/${String(k + 1).padStart(2, "0")}.webp`, alt: f.alts?.[k] || `${f.titulo}, página ${k + 1}` })),
+      acoes: () => ev
+        ? `<a class="btn" href="${linkReserva(ev.casa, `${ev.nome} ${ev.ano}`, ev.whatsapp?.[0])}" target="_blank" rel="noopener noreferrer">${ev.cta} ${icoWa}</a><a class="btn btn-vidro" href="${f.pdf}" target="_blank" rel="noopener">Abrir o PDF</a>`
+        : `<a class="btn" href="${linkReserva(id)}" target="_blank" rel="noopener noreferrer">Reservar uma mesa ${icoWa}</a><a class="btn btn-vidro" href="${f.pdf}" download="menu-sorriso-baiano-beach-club.pdf">Baixar o PDF</a>`,
+    });
+  });
+
   /* ---------- vistas ---------- */
   const pratoCard = (id, i) => {
     const p = D.pratos[id], c = D.casas[p.casa];
@@ -346,18 +456,27 @@
       <div class="p-tipo">${p.tipo}</div><h3>${p.nome}</h3><p>${p.historia}</p>
       <a class="p-casa" href="#/${p.casa}"><i></i>${c.nomeCompleto}</a></article>`;
   };
+  const foneBR = (n) => n.replace(/^55(\d\d)(\d{4,5})(\d{4})$/, "($1) $2-$3");
   const eventoCard = (ev) => {
     const c = D.casas[ev.casa];
-    if (ev.destaque) return `<article class="evento destaque rv" style="--pc:${CORES[ev.casa]}" id="reveillon">
+    if (ev.destaque) {
+      const ctx = `${ev.nome} ${ev.ano}`, f = ev.folheto, nums = ev.whatsapp || [];
+      return `<article class="evento destaque rv" style="--pc:${CORES[ev.casa]}" id="reveillon">
       <div class="ev-casa"><i></i>${c.nomeCompleto}</div>
-      <h3>${ev.nome}<small>A virada para ${ev.ano}, de frente para o mar</small></h3>
+      <h3>${ev.nome}<small>${ev.chamada || `A virada para ${ev.ano}, de frente para o mar`}</small></h3>
       <div class="contagem" id="contagem" aria-label="Contagem regressiva para o Réveillon"></div>
       <div class="ev-quando">${ev.quando}</div>
-      <p>${ev.resumo}</p>
+      <p>${ev.resumo}</p>${(ev.texto || []).map((t) => `<p>${t}</p>`).join("")}
       <ul>${ev.itens.map((t) => `<li>${t}</li>`).join("")}</ul>
       <div class="preco">${ev.preco}<small>${ev.precoNota}</small></div>
-      <a class="btn" href="${linkReserva(ev.casa, "Réveillon Camarote do Sorriso " + ev.ano)}" target="_blank" rel="noopener noreferrer">${ev.cta} ${icoWa}</a>
+      <div class="ev-acoes">
+        <a class="btn" href="${linkReserva(ev.casa, ctx, nums[0])}" target="_blank" rel="noopener noreferrer">${ev.cta} ${icoWa}</a>${f ? `
+        <a class="ev-folheto" href="${f.pdf}" target="_blank" rel="noopener" data-folheto="${ev.id}"><img src="${f.pasta}/capa-p.webp" alt="" width="40" height="50" loading="lazy"><span><b>Conhecer o camarote</b><small>${f.chamada}</small></span></a>` : ""}
+      </div>${nums.length ? `
+      <p class="ev-fones">Reservas pelo WhatsApp: ${nums.map((n) => `<a href="${linkReserva(ev.casa, ctx, n)}" target="_blank" rel="noopener noreferrer">${foneBR(n)}</a>`).join(" ou ")}</p>` : ""}${ev.frase ? `
+      <blockquote class="ev-frase">${ev.frase}</blockquote>` : ""}
     </article>`;
+    }
     const link = ev.id === "festival" ? `<a class="ev-link" href="#pratos">${ev.cta} →</a>` : `<a class="ev-link" href="${linkReserva(ev.casa, ev.nome)}" target="_blank" rel="noopener noreferrer">${ev.cta} →</a>`;
     return `<article class="evento rv" style="--pc:${CORES[ev.casa]}"><div class="ev-casa"><i></i>${c.nome} · ${ev.ano}</div><h3>${ev.nome}</h3><div class="ev-quando">${ev.quando}</div><p>${ev.resumo}</p>${link}</article>`;
   };

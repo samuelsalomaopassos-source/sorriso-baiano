@@ -796,3 +796,48 @@ body[data-hora="noite"]:not([data-casa="universo"]) .hora-agora,body[data-hora="
   .app-off{left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);white-space:nowrap}
   .app-off.is-on{transform:translate(-50%,0)}
 }
+
+/* ---------- Réveillon: ações, folder, telefones e a frase da Carol ---------- */
+.ev-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px}
+.evento .ev-acoes .btn{margin-top:0}
+.ev-folheto{display:inline-flex;align-items:center;gap:12px;padding:7px 20px 7px 8px;border-radius:99px;text-decoration:none;color:#f6efe3;
+  background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(217,164,65,.5);transition:background .3s,box-shadow .3s,transform .25s var(--ease)}
+.ev-folheto:hover{background:rgba(217,164,65,.14);box-shadow:inset 0 0 0 1px #d9a441;transform:translateY(-2px)}
+.ev-folheto img{width:40px;height:50px;flex:none;border-radius:5px;object-fit:cover;transform:rotate(-5deg);box-shadow:0 6px 14px -6px rgba(0,0,0,.7);transition:transform .35s var(--ease)}
+.ev-folheto:hover img{transform:rotate(0) scale(1.06)}
+.ev-folheto b{display:block;font-weight:600;font-size:15px;line-height:1.2;color:#f3d89c}
+.ev-folheto small{display:block;font-size:12.5px;line-height:1.3;color:#bdb6a7}
+.evento.destaque .ev-fones{font-size:14px;color:#bdb6a7}
+.ev-fones a{color:#f3d89c;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:1px solid rgba(243,216,156,.35)}
+.ev-fones a:hover{border-bottom-color:#f3d89c}
+.ev-frase{margin:12px 0 0;padding-top:16px;border-top:1px solid rgba(217,164,65,.28);font:300 19px/1.4 var(--f-display);color:#f3d89c;max-width:34ch}
+.ev-links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 22px}
+.ev-links .ev-link{margin-top:0}
+
+/* ---------- visor: folder e fotos em tela cheia ---------- */
+html.visor-aberto{overflow:hidden}
+.visor{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;background:rgba(9,11,17,.985);color:#f6efe3;overscroll-behavior:contain;animation:vsEntra .3s var(--ease)}
+.visor[hidden]{display:none}
+@keyframes vsEntra{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.vs-topo{display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px 20px}
+.vs-titulo{flex:1;min-width:0;margin:0;font-weight:600;font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vs-cont{font-size:13px;letter-spacing:.06em;color:#bdb6a7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.vs-x:hover{background:rgba(255,255,255,.2)}
+.vs-x svg,.vs-seta svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vs-trilho{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pinch-zoom;outline:0}
+.vs-trilho::-webkit-scrollbar{display:none}
+.vs-slide{flex:0 0 100%;margin:0;padding:4px 14px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
+.vs-slide img{width:100%;height:100%;object-fit:contain;color:transparent;user-select:none;-webkit-user-select:none}
+.vs-seta{position:absolute;top:50%;width:54px;height:54px;margin-top:-27px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;
+  display:grid;place-items:center;cursor:pointer;transition:background .2s,opacity .2s}
+.vs-seta:hover{background:rgba(255,255,255,.24)}
+.vs-seta:disabled{opacity:0;pointer-events:none}
+.vs-ant{left:20px}.vs-prox{right:20px}
+.visor.so-uma .vs-seta{display:none}
+@media (hover:none),(max-width:760px){.vs-seta{display:none}}
+.vs-acoes{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.vs-acoes .btn{background:#d9a441;color:#13213a;box-shadow:none}
+.vs-acoes .btn svg{width:18px;height:18px}
+.vs-acoes .btn-vidro{background:rgba(255,255,255,.1);color:#f6efe3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+
