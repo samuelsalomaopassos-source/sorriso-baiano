@@ -75,7 +75,7 @@ body:not([data-casa="universo"]) .palco,body[data-pagina] .palco{height:72svh;mi
 .ceu{position:absolute;inset:0;z-index:-1;transition:background 1.2s;background:linear-gradient(180deg,#a9d8ec 0%,#d9eff3 55%,#f3ede0 100%)}
 body[data-hora="manha"] .ceu{background:linear-gradient(180deg,#bfe0ef 0%,#f8e3c8 62%,#fbefdc 100%)}
 body[data-hora="por-do-sol"] .ceu{background:linear-gradient(180deg,#5b4a86 0%,#d9779a 34%,#f5a66b 62%,#f8d6a3 100%)}
-body[data-hora="noite"] .ceu{background:linear-gradient(180deg,#070f24 0%,#132a52 60%,#1f3a63 100%)}
+body[data-hora="noite"] .ceu{background:linear-gradient(180deg,#10224a 0%,#1f3f75 58%,#2f578c 100%)}
 .astro{position:absolute;width:86px;height:86px;border-radius:50%;right:9%;top:16%;transition:all 1.4s var(--ease);
   background:radial-gradient(circle at 50% 50%,#fff7d6 0 38%,#ffd977 39% 60%,rgba(255,217,119,0) 61%);filter:drop-shadow(0 0 30px #ffe39a)}
 body[data-hora="manha"] .astro{top:30%;right:22%}
@@ -104,7 +104,7 @@ body[data-hora="por-do-sol"] .nuvem{background:#ffd9c2;opacity:.6}
 .mapa-base svg,.mapa-luzes svg,.mapa-anim svg{width:100%;height:100%}
 .mapa-anim{pointer-events:none;transition:opacity 1.2s}
 .mapa-anim #whale{pointer-events:auto}
-body[data-hora="noite"] .mapa-anim{opacity:.4}
+body[data-hora="noite"] .mapa-anim{opacity:.65}
 body[data-hora="por-do-sol"] .mapa-anim{opacity:.8}
 .mapa-base .camada{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
 .mapa-base .camada.on{opacity:1}
@@ -161,7 +161,7 @@ body:not([data-casa="universo"]) .pino{opacity:0;pointer-events:none}
   transition:color .8s}
 .palco-texto::before{content:"";position:absolute;inset:-90px -120px -60px -120px;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--veu,#f3ede0) 92%,transparent),transparent);transition:background .8s}
-body[data-hora="noite"] .palco-texto::before{--veu:#0d1b36}
+body[data-hora="noite"] .palco-texto::before{--veu:#152a52}
 body[data-hora="por-do-sol"] .palco-texto::before{--veu:#7a4b6e}
 body[data-hora="manha"] .palco-texto::before{--veu:#fbefdc}
 body[data-hora="noite"] .palco-texto,body[data-hora="por-do-sol"] .palco-texto{color:#fff}

@@ -546,7 +546,9 @@ writeFileSync(new URL("../assets/map-base.svg", import.meta.url), acende(base, 0
 const MATRIZES = {
   manha: [1.03, 0.03, 0, 0.02, 0, 1.0, 0.02, 0.012, 0, 0, 0.94, 0.012],
   por: [1.02, 0.12, 0, 0.03, 0.05, 0.80, 0.05, 0.01, 0.02, 0.06, 0.62, 0.02],
-  noite: [0.20, 0.07, 0.05, 0.012, 0.07, 0.24, 0.09, 0.022, 0.09, 0.19, 0.46, 0.07],
+  // noite de "hora azul": escura o bastante para as luzes contarem, clara o bastante para as casas parecerem abertas
+  // (a primeira versão, bem mais escura, dava a impressão de tudo fechado: 0.20,0.07,0.05,0.012 | 0.07,0.24,0.09,0.022 | 0.09,0.19,0.46,0.07)
+  noite: [0.32, 0.10, 0.06, 0.04, 0.09, 0.38, 0.10, 0.06, 0.10, 0.22, 0.55, 0.14],
 };
 for (const [nome, m] of Object.entries(MATRIZES)) {
   const tinge = (h) => {
