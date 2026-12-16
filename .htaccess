@@ -5,6 +5,8 @@ ErrorDocument 404 /index.html
 
 AddType application/manifest+json .webmanifest
 AddType image/webp .webp
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
 
 RewriteEngine On
 
@@ -17,6 +19,10 @@ RewriteRule ^ https://gruposorrisobaiano.com.br%{REQUEST_URI} [L,R=301]
 
 # Arquivos do repositório que não são do site
 RewriteRule ^(\.git|\.gitignore|\.nojekyll|README\.md|tools/) - [R=404,L]
+
+# Agentes que pedem Markdown (Accept: text/markdown) recebem a versão em texto da home
+RewriteCond %{HTTP:Accept} text/markdown [NC]
+RewriteRule ^(index\.html)?$ index.md [L]
 
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000"
@@ -37,11 +43,16 @@ RewriteRule ^(\.git|\.gitignore|\.nojekyll|README\.md|tools/) - [R=404,L]
   <FilesMatch "\.pdf$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
-  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml)$">
+  <FilesMatch "^(index\.html|index\.md|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|llms\.txt|privacidade\.html)$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # A home avisa onde estão o resumo para agentes e a versão em Markdown (RFC 8288)
+  <FilesMatch "^index\.(html|md)$">
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    Header append Vary "Accept"
   </FilesMatch>
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json application/manifest+json text/plain
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json application/manifest+json text/plain text/markdown
 </IfModule>

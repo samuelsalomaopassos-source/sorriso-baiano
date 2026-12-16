@@ -1,0 +1,25 @@
+# Sorriso Baiano
+
+> Três casas na Praia de Guaratiba, Prado–BA (Bahia): Restaurante, Beach Club e Café & Bistrô. Cozinha baiana com sotaque mediterrâneo. Reservas pelo WhatsApp +55 73 99931-4391 (um só número para as três casas).
+
+O site é uma página única com rotas por âncora (#/...). A versão completa em texto está em Markdown.
+
+## Páginas principais
+
+- [Site completo em Markdown](https://gruposorrisobaiano.com.br/index.md): casas, cardápio, eventos, história e contato
+- [Restaurante Sorriso Baiano](https://gruposorrisobaiano.com.br/#/restaurante): o primeiro, desde 2013, na Praia de Guaratiba
+- [Sorriso Baiano Beach Club](https://gruposorrisobaiano.com.br/#/beach-club): na areia, com luaus e o Réveillon
+- [Cardápio do Beach Club](https://gruposorrisobaiano.com.br/#/beach-club/cardapio): pratos e drinks, com filtros
+- [Sorriso Baiano Café & Bistrô](https://gruposorrisobaiano.com.br/#/cafe-bistro): no Shopping Guaratiba
+- [Eventos exclusivos](https://gruposorrisobaiano.com.br/#/eventos)
+- [Fotos dos eventos](https://gruposorrisobaiano.com.br/#/fotos)
+
+## Documentos
+
+- [Réveillon Camarote do Sorriso 2027 (PDF)](https://gruposorrisobaiano.com.br/docs/camarote-do-sorriso-2027.pdf)
+
+## Contato e informações legais
+
+- [WhatsApp de reservas](https://wa.me/5573999314391)
+- [Instagram do Restaurante](https://www.instagram.com/restaurantesorrisobaiano/)
+- [Privacidade e termos de uso](https://gruposorrisobaiano.com.br/privacidade.html)
