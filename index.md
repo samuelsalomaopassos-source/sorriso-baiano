@@ -51,5 +51,8 @@ Casamentos, aniversários e confraternizações nas três casas: https://gruposo
 
 ## Mais
 
-- Privacidade e termos de uso: https://gruposorrisobaiano.com.br/privacidade.html
+- Sobre nós: https://gruposorrisobaiano.com.br/sobre.html
+- Contato e endereços: https://gruposorrisobaiano.com.br/contato.html
+- Política de privacidade: https://gruposorrisobaiano.com.br/privacidade.html
+- Termos de uso: https://gruposorrisobaiano.com.br/termos.html
 - Resumo para agentes: https://gruposorrisobaiano.com.br/llms.txt

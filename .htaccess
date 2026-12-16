@@ -43,7 +43,7 @@ RewriteRule ^(index\.html)?$ index.md [L]
   <FilesMatch "\.pdf$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
-  <FilesMatch "^(index\.html|index\.md|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|llms\.txt|privacidade\.html)$">
+  <FilesMatch "^(index\.html|index\.md|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|llms\.txt|privacidade\.html|sobre\.html|contato\.html|termos\.html)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   # A home avisa onde estão o resumo para agentes e a versão em Markdown (RFC 8288)
