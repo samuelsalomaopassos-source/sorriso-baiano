@@ -8,7 +8,9 @@ Site único das três casas do Sorriso Baiano (Praia de Guaratiba, Prado–BA): 
 - `assets/mapa/*.webp` — o mesmo mapa em imagem, usado em tablet e celular (bem mais leve). Sempre que mudar o mapa, rode depois `python3 tools/rasteriza-mapa.py`.
 - Cardápio pela planilha: publique a planilha Google como CSV e cole o link em `CONFIG.planilhaCsv` (app.js). Colunas: `casa, secao, turno, item, descricao, preco`.
 
-Prévia: está com `noindex` e `robots.txt` bloqueando o Google até a aprovação do cliente.
+Site oficial: https://gruposorrisobaiano.com.br, na Hostinger, que puxa este repositório (branch `main`) pelo Git.
+O `.htaccess` (https, sem www, cabeçalhos de segurança e cache) só vale lá. O GitHub Pages continua como prévia,
+com o canonical apontando para o domínio.
 
 Feito por OFFSET studio.
 

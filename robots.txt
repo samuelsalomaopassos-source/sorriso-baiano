@@ -1,3 +1,5 @@
-# Prévia do projeto — fora do Google até a aprovação. Na versão oficial: liberar e adicionar o sitemap.
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /tools/
+
+Sitemap: https://gruposorrisobaiano.com.br/sitemap.xml
