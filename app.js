@@ -82,10 +82,10 @@
   const VARIANTE = { manha: "map-base-manha.svg", tarde: "map-base.svg", "por-do-sol": "map-base-por.svg", noite: "map-base-noite.svg" };
   // Tablet e celular (tela de toque): o mapa vira imagem (WebP) em dois níveis de detalhe. O vetor tem ~4.200 formas e,
   // nesses aparelhos, cada voo, zoom ou arrasto obrigava o navegador a redesenhar tudo. A imagem só é deslocada pela GPU.
-  // As imagens saem de tools/rasteriza-mapa.py. No computador com mouse continua o vetor (nítido em qualquer zoom).
+  // As imagens saem de tools/rasteriza-mapa.py (ou de rasteriza-mapa.mjs, pelo navegador). No computador com mouse continua o vetor (nítido em qualquer zoom).
   const LEVE = matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches;
-  const V_IMG = "20261210a";
-  const V_MAPA = "20261210a"; // vetores do mapa, luzes, animação e posições (subir junto quando o mapa mudar)
+  const V_IMG = "20261216a";
+  const V_MAPA = "20261216a"; // vetores do mapa, luzes, animação e posições (subir junto quando o mapa mudar)
   const ALT_MAPA = "Mapa ilustrado da Praia de Guaratiba com as três casas do Sorriso Baiano";
   const svgs = {};
   const svgDaHora = (h) => (svgs[h] ||= fetch(`assets/${VARIANTE[h]}?v=${V_MAPA}`).then((r) => r.text()));

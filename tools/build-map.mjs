@@ -70,6 +70,9 @@ const anim = [];    // camada animada leve (ondas + baleia), separada para não 
 const add = (p, svg) => items.push({ d: depth(p), svg });
 
 // ---------- peças ----------
+// Cuidado ao plantar: o tronco começa em z = 0, abaixo da grama (ZL), então o pé aparece no desenho bem à frente de
+// (x, y), mas a ordem de desenho usa (x, y, 0). Palmeira logo à frente de uma casa ou de um degrau é desenhada antes
+// dele: o tronco some atrás da parede e o pé aparece embaixo. Ao mudar uma palmeira de lugar, confira de perto.
 function palm(x, y, h = 46, lean = [4, -3], seed = 0) {
   const out = [];
   const n = 6;
@@ -353,7 +356,8 @@ const meta = {};
 })();
 palm(R0.x - 52, R0.y - 20, 52, [5, -4], 0.3);
 palm(R0.x - 48, R0.y + 52, 44, [-3, 5], 1.1);
-palm(R0.x + 80, R0.y - 22, 50, [4, -6], 2.0);
+// à frente do degrau da passarela (em R0.y - 22 ela era desenhada antes do degrau, e o tronco parecia atravessá-lo)
+palm(R0.x + 84, R0.y - 18, 50, [4, -6], 2.0);
 bush(R0.x - 46, R0.y + 20, 9);
 bush(R0.x - 30, R0.y + 70, 8, "#5a9a44");
 bush(R0.x + 70, R0.y + 66, 9);
@@ -491,7 +495,9 @@ bush(C0.x + 90, C0.y + 20, 9);
 bush(C0.x - 82, C0.y - 10, 8, "#5a9a44"); // ao lado da praça (antes caía fora do terreno, na terra)
 bush(C0.x + 86, C0.y + 6, 8);
 // vegetação extra
-palm(-200, 110, 50, [4, -3], 0.9); palm(-160, 150, 44, [-3, 4], 1.9); palm(180, 130, 52, [3, -6], 0.4);
+// a de (-227, 72) fica atrás da casinha da porta vermelha, com a copa sobre o telhado. Em (-200, 110) o pé aparecia
+// na frente da casa, mas a palmeira era desenhada antes dela: o tronco sumia atrás da parede e saía por baixo.
+palm(-227, 72, 50, [4, -3], 0.9); palm(-160, 150, 44, [-3, 4], 1.9); palm(180, 130, 52, [3, -6], 0.4);
 palm(-235, -30, 48, [4, -2], 2.2); palm(240, 20, 46, [-3, -4], 1.3); palm(-95, 120, 42, [2, 3], 2.9); palm(-20, 20, 50, [3, -5], 0.6); palm(230, 140, 40, [-2, 2], 1.1);
 bush(-170, 90, 10); bush(-120, 100, 8, "#5a9a44"); bush(180, 150, 10); bush(-60, 140, 9); bush(-220, 140, 8);
 bush(200, 30, 8, "#5a9a44"); bush(-235, 40, 9); bush(-30, 90, 9); bush(130, 100, 8, "#5a9a44"); bush(-200, 60, 7);
