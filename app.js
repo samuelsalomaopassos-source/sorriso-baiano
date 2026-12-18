@@ -1219,7 +1219,7 @@
     if (sessionStorage.getItem("sb-de-shopping")) {
       const a = document.createElement("a");
       a.className = "volta-shopping";
-      a.href = "https://samuelsalomaopassos-source.github.io/guaratiba-shopping/?em=sorriso-baiano";
+      a.href = "https://shoppingguaratiba.com/?em=sorriso-baiano";
       a.innerHTML = '<span aria-hidden="true">←</span> Shopping Guaratiba';
       document.body.appendChild(a);
       document.body.classList.add("de-shopping");
