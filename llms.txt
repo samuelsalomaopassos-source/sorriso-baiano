@@ -14,6 +14,13 @@ O site é uma página única com rotas por âncora (#/...). A versão completa e
 - [Eventos exclusivos](https://gruposorrisobaiano.com.br/#/eventos)
 - [Fotos dos eventos](https://gruposorrisobaiano.com.br/#/fotos)
 
+## Endereços e horário
+
+- Restaurante Sorriso Baiano: Praia de Guaratiba, Prado–BA. [Mapa](https://www.google.com/maps/search/?api=1&query=Restaurante+Sorriso+Baiano+Guaratiba+Prado+BA)
+- Sorriso Baiano Beach Club: na areia da Praia de Guaratiba, Prado–BA. [Mapa](https://www.google.com/maps/search/?api=1&query=Sorriso+Baiano+Beach+Club+Guaratiba+Prado+BA)
+- Sorriso Baiano Café & Bistrô: Shopping Guaratiba, Prado–BA. [Mapa](https://www.google.com/maps/search/?api=1&query=Shopping+Guaratiba+Prado+BA)
+- Horário de funcionamento: confirme com a equipe pelo WhatsApp antes de ir.
+
 ## Documentos
 
 - [Réveillon Camarote do Sorriso 2027 (PDF)](https://gruposorrisobaiano.com.br/docs/camarote-do-sorriso-2027.pdf)
@@ -22,6 +29,8 @@ O site é uma página única com rotas por âncora (#/...). A versão completa e
 
 - [WhatsApp de reservas](https://wa.me/5573999314391)
 - [Instagram do Restaurante](https://www.instagram.com/restaurantesorrisobaiano/)
+- [Instagram do Beach Club](https://www.instagram.com/sorrisobaianobeachclub/)
+- [Instagram do Café & Bistrô](https://www.instagram.com/sorrisobaianocafebistro/)
 - [Sobre nós](https://gruposorrisobaiano.com.br/sobre.html)
 - [Contato e endereços](https://gruposorrisobaiano.com.br/contato.html)
 - [Política de privacidade](https://gruposorrisobaiano.com.br/privacidade.html)

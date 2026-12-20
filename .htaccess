@@ -7,6 +7,9 @@ AddType application/manifest+json .webmanifest
 AddType image/webp .webp
 AddType "text/markdown; charset=utf-8" .md
 AddType "text/plain; charset=utf-8" .txt
+<Files "llms.txt">
+  ForceType "text/markdown; charset=utf-8"
+</Files>
 
 RewriteEngine On
 
@@ -43,13 +46,18 @@ RewriteRule ^(index\.html)?$ index.md [L]
   <FilesMatch "\.pdf$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
-  <FilesMatch "^(index\.html|index\.md|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|llms\.txt|privacidade\.html|sobre\.html|contato\.html|termos\.html)$">
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|llms\.txt|privacidade\.html|sobre\.html|contato\.html|termos\.html)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  # A home avisa onde estão o resumo para agentes e a versão em Markdown (RFC 8288)
+  # A versão em Markdown nunca fica guardada (nem no navegador nem num cache no caminho), para não ir parar no lugar do HTML
+  <Files "index.md">
+    Header set Cache-Control "no-store, private"
+  </Files>
+  # A home avisa onde estão o resumo para agentes, a versão em Markdown e o sitemap (RFC 8288).
+  # No LiteSpeed, aspas simples por fora: ele não entende \" dentro do valor.
   <FilesMatch "^index\.(html|md)$">
-    Header set Link '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"'
-    Header append Vary "Accept"
+    Header set Link '</llms.txt>; rel="alternate"; type="text/markdown", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"'
+    Header merge Vary "Accept"
   </FilesMatch>
 </IfModule>
 
