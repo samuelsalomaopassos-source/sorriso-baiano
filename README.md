@@ -15,12 +15,16 @@ com o canonical apontando para o domínio.
 
 Feito por OFFSET studio.
 
-## Cardápio do Beach Club (a carta)
-- Transcrito do menu impresso de dez/2026 para `data.js` (`casas["beach-club"].carta` e `.cardapio`): 6 abas, 125 itens.
+## Cardápios do Restaurante e do Beach Club (a carta)
+- Transcritos dos menus impressos Verão 2027 (dez/2026) para `data.js` (`casas[...].carta` e `.cardapio`):
+  Beach Club com 6 abas e 137 itens, Restaurante com 5 abas e 124 itens. Os PDFs originais estão em `../assets/cardapios/`.
+- O Restaurante usa as ilustrações dos drinks e os enfeites do Beach Club (`carta.drinks` e `carta.enfeites`).
 - Cada grupo: `{ aba, secao, nota, itens: [[nome, descrição, preço, { img, selo }]] }`. Seção vazia = grupo sem título,
   separado por pontilhado, como no impresso. `img` = ilustração em `cardapio/beach-club/drinks/<img>.webp`; `selo` = prêmio.
 - Os filtros (gin, whisky, camarão, bem baiano...) saem sozinhos do nome, da descrição e da seção de cada item (`FILTROS`, no app.js).
-- "Folhear o menu impresso" abre as 12 páginas de `cardapio/beach-club/paginas/` no visor; o PDF é `menu-beach-club.pdf`.
+- "Folhear o menu impresso" abre as 12 páginas de `cardapio/<casa>/paginas/` no visor. O `v` do folheto entra no endereço
+  das páginas (e o `?v=` no do PDF): ao trocar o menu impresso, subir os dois para o app instalado não mostrar o antigo.
+- Depois de mudar um cardápio, rodar `node tools/gera-agentes.mjs` (JSON-LD da home e sitemap).
 - QR code das mesas: `<site>/#/beach-club/cardapio` abre a casa direto no menu (vale `#/<casa>/cardapio` para as outras).
 - Planilha: o carregador (`carregaPlanilha`) ainda agrupa só por `secao` e não lê aba, ilustração nem selo.
   Antes de ligar a planilha para o Beach Club, acrescentar as colunas `aba, img, selo`.

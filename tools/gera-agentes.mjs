@@ -27,22 +27,25 @@ const ENDERECO = { restaurante: "Praia de Guaratiba", "beach-club": "Na areia da
 const TIPO = { restaurante: ["Restaurant", "LocalBusiness"], "beach-club": ["Restaurant", "LocalBusiness"], "cafe-bistro": ["CafeOrCoffeeShop", "LocalBusiness"] };
 const FUNDACAO = { restaurante: "2013", "beach-club": "2025", "cafe-bistro": "2026" };
 
-// Cardápio do Beach Club: o único transcrito do menu impresso oficial (dez/2026), com preços reais.
-const bc = D.casas["beach-club"];
-const menu = {
-  "@type": "Menu", "@id": id("cardapio-beach-club"), name: "Menu · " + bc.nomeCompleto, url: SITE + "#/beach-club/cardapio",
-  inLanguage: "pt-BR", description: bc.carta.rodape.join(". ") + ".",
-  hasMenuSection: bc.carta.abas.map((a) => ({
-    "@type": "MenuSection", name: a.nome,
-    hasMenuItem: bc.cardapio.filter((g) => g.aba === a.nome).flatMap((g) => g.itens).map(([nome, desc, preco, extra]) => {
-      const it = { "@type": "MenuItem", name: limpa(nome) };
-      if (limpa(desc)) it.description = limpa(desc);
-      if (extra && extra.img) it.image = `${SITE}${bc.carta.pasta}/drinks/${extra.img}.webp`;
-      if (typeof preco === "number") it.offers = { "@type": "Offer", price: preco.toFixed(2), priceCurrency: "BRL" };
-      return it;
-    }),
-  })),
-};
+// Cardápios transcritos do menu impresso oficial (Verão 2027, dez/2026), com preços reais: as casas que têm "carta"
+// (Restaurante e Beach Club). O do Café & Bistrô ainda é o da demo e fica de fora.
+const menus = ORDEM.filter((k) => D.casas[k].carta).map((k) => {
+  const c = D.casas[k], k2 = c.carta;
+  return {
+    "@type": "Menu", "@id": id("cardapio-" + k), name: "Menu · " + c.nomeCompleto, url: SITE + "#/" + k + "/cardapio",
+    inLanguage: "pt-BR", description: k2.rodape.join(". ") + ".",
+    hasMenuSection: k2.abas.map((a) => ({
+      "@type": "MenuSection", name: a.nome,
+      hasMenuItem: c.cardapio.filter((g) => g.aba === a.nome).flatMap((g) => g.itens).map(([nome, desc, preco, extra]) => {
+        const it = { "@type": "MenuItem", name: limpa(nome) };
+        if (limpa(desc)) it.description = limpa(desc);
+        if (extra && extra.img) it.image = `${SITE}${k2.drinks || k2.pasta + "/drinks"}/${extra.img}.webp`;
+        if (typeof preco === "number") it.offers = { "@type": "Offer", price: preco.toFixed(2), priceCurrency: "BRL" };
+        return it;
+      }),
+    })),
+  };
+});
 
 const casas = ORDEM.map((k) => {
   const c = D.casas[k];
@@ -52,7 +55,7 @@ const casas = ORDEM.map((k) => {
     servesCuisine: ["Baiana", "Mediterrânea", "Italiana"], image: IMG, sameAs: [insta(c.instagram)],
     foundingDate: FUNDACAO[k], parentOrganization: { "@id": id("org") },
   };
-  if (k === "beach-club") n.hasMenu = { "@id": menu["@id"] };
+  if (c.carta) n.hasMenu = { "@id": id("cardapio-" + k) };
   return n;
 });
 
@@ -91,7 +94,7 @@ const grafo = {
     { "@type": "WebPage", "@id": id("home"), url: SITE, name: "Sorriso Baiano · Restaurante, Beach Club e Café & Bistrô em Guaratiba, Prado–BA", inLanguage: "pt-BR", isPartOf: { "@id": id("site") }, about: { "@id": id("org") }, primaryImageOfPage: IMG },
     { "@type": "AboutPage", "@id": SITE + "sobre.html", url: SITE + "sobre.html", name: "Sobre nós · Sorriso Baiano", inLanguage: "pt-BR", isPartOf: { "@id": id("site") }, about: { "@id": id("org") } },
     { "@type": "ContactPage", "@id": SITE + "contato.html", url: SITE + "contato.html", name: "Contato · Sorriso Baiano", inLanguage: "pt-BR", isPartOf: { "@id": id("site") }, about: { "@id": id("org") } },
-    ...casas, menu, ...eventos,
+    ...casas, ...menus, ...eventos,
   ],
 };
 
@@ -120,5 +123,5 @@ for (const [url, arqs] of Object.entries(PAGINAS)) {
 }
 gravar("sitemap.xml", mapa);
 
-const itens = menu.hasMenuSection.reduce((s, x) => s + x.hasMenuItem.length, 0);
-console.log(`JSON-LD: ${grafo["@graph"].length} nós, cardápio com ${itens} itens; ${eventos.length} evento(s). Sitemap atualizado.`);
+const itens = menus.map((m) => m.name + ": " + m.hasMenuSection.reduce((s, x) => s + x.hasMenuItem.length, 0) + " itens").join("; ");
+console.log(`JSON-LD: ${grafo["@graph"].length} nós; ${itens}; ${eventos.length} evento(s). Sitemap atualizado.`);

@@ -442,43 +442,44 @@
     e.preventDefault();
     abreVisor({
       titulo: f.titulo,
-      itens: Array.from({ length: f.paginas }, (_, k) => ({ src: `${f.pasta}/${String(k + 1).padStart(2, "0")}.webp`, alt: f.alts?.[k] || `${f.titulo}, página ${k + 1}` })),
+      itens: Array.from({ length: f.paginas }, (_, k) => ({ src: `${f.pasta}/${String(k + 1).padStart(2, "0")}.webp${f.v ? `?v=${f.v}` : ""}`, alt: f.alts?.[k] || `${f.titulo}, página ${k + 1}` })),
       acoes: () => ev
         ? `<a class="btn" href="${linkReserva(ev.casa, `${ev.nome} ${ev.ano}`, ev.whatsapp?.[0])}" target="_blank" rel="noopener noreferrer">${ev.cta} ${icoWa}</a><a class="btn btn-vidro" href="${f.pdf}" target="_blank" rel="noopener">Abrir o PDF</a>`
-        : `<a class="btn" href="${linkReserva(id)}" target="_blank" rel="noopener noreferrer">Reservar uma mesa ${icoWa}</a><a class="btn btn-vidro" href="${f.pdf}" download="menu-sorriso-baiano-beach-club.pdf">Baixar o PDF</a>`,
+        : `<a class="btn" href="${linkReserva(id)}" target="_blank" rel="noopener noreferrer">Reservar uma mesa ${icoWa}</a><a class="btn btn-vidro" href="${f.pdf}" download="${f.arquivo || "menu-sorriso-baiano.pdf"}">Baixar o PDF</a>`,
     });
   });
 
-  /* ---------- carta do Beach Club: menu completo com abas, filtros e busca (na identidade do menu impresso) ---------- */
+  /* ---------- carta do Beach Club e do Restaurante: menu completo com abas, filtros e busca (na identidade do menu impresso) ---------- */
   const semAcento = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   // Os filtros saem sozinhos do nome, da descrição e do grupo de cada item (sem acento): a planilha não precisa marcar nada.
   const FILTROS = {
     cozinha: [
-      ["baiano", "Bem baiano", "#c2410c", /acaraj|vatapa|moqueca|\bbobo\b|dende|\bsiri\b|carne de sol|carne seca|pirao|lambao|banana da terra|aipim|beiju|pimenta de cheiro|cocada|coalho/],
-      ["italiano", "Sotaque italiano", "#3f7d3a", /italia|alla |insalata|espaguete|parmegiana/],
+      ["baiano", "Bem baiano", "#c2410c", /acaraj|vatapa|moqueca|\bbobo\b|dende|\bsiri\b|carne de sol|carne seca|pirao|lambao|banana.da.terra|aipim|beiju|pimenta.de.cheiro|cocada|coalho|baiao|tropeiro|maria bonita|lampiao|baianinho/],
+      ["italiano", "Sotaque italiano", "#3f7d3a", /italia|alla |insalata|di mare|espaguete|fettuccine|risott|parmegiana/],
       ["camarao", "Camarão", "#e8743b", /camarao/],
       ["peixe", "Peixe", "#1f4fa0", /peixe|bacalhau/],
       ["mar", "Frutos do mar", "#1b8f8a", /polvo|\blula\b|mexilh|\bsiri\b|vieira|lagosta|mariscada/],
-      ["carne", "Carnes", "#8e2233", /mignon|picanha|carne|costela/],
+      ["carne", "Carnes", "#8e2233", /mignon|picanha|carne|costela|medalh/],
+      ["frango", "Frango", "#c98a2e", /frango/],
       ["vegano", "Vegano", "#5c8a2e", /vegan/],
     ],
     bar: [
       ["gin", "Gin", "#3f7d3a", /\bgin\b|g&t|tanqueray|beefeater|hendricks/],
       ["vodca", "Vodca", "#2f6db5", /vodca|vodka|smirnoff|absolut/],
       ["cachaca", "Cachaça", "#b58a1b", /cachaca|caipirinha|matriarca|seleta/],
-      ["rum", "Rum", "#8b5a2b", /\brum\b|bacardi|zacapa/],
-      ["whisky", "Whisky", "#a8641c", /whisk|buchanan|old par/],
-      ["aperol", "Aperol", "#e0662d", /aperol|espumante|spritz/],
-      ["licor", "Licores", "#7a4a9e", /licor|limoncello|triple sec|curacau/],
+      ["rum", "Rum", "#8b5a2b", /\brum\b|bacardi|zacapa|havana/],
+      ["whisky", "Whisky", "#a8641c", /whisk|buchanan|old par|chivas|red label|black label|jameson/],
+      ["aperol", "Aperol", "#e0662d", /aperol|campari|espumante|spritz/],
+      ["licor", "Licores", "#7a4a9e", /licor|limoncello|triple sec|curacau|curacao|sambuca|ramazzotti/],
       ["cerveja", "Cerveja", "#c99a2e", /cerveja|long neck|corona|coronita|heineken|stella|amstel/],
-      ["sem", "Sem álcool", "#d6457a", /sem alcool|soft drink|\bzero\b/],
+      ["sem", "Sem álcool", "#d6457a", /sem alcool|soft drink|aguas e outras|^sucos|\bzero\b/],
     ],
   };
   const icoBusca = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>`;
   const icoTaca = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-4 4.9V16h3.5v2h-9v-2H11v-3.1A5 5 0 0 1 7 8V3Zm-3 1h2v4.2A3 3 0 0 1 4 5.6V4Zm14 0h2v1.6a3 3 0 0 1-2 2.6V4ZM6.5 19.5h11V21h-11z"/></svg>`;
 
   const cartaSecao = (id, c) => {
-    const k = c.carta, f = k.folheto, enf = `${k.pasta}/enfeites`;
+    const k = c.carta, f = k.folheto, enf = k.enfeites || `${k.pasta}/enfeites`;
     return `
     <section class="secao carta" id="cardapio" aria-labelledby="cbTitulo">
       <div class="cb-papel">
@@ -490,7 +491,7 @@
           <p class="cb-orn rv" aria-hidden="true"><i></i><b></b><i></i></p>
           <h2 class="cb-menu rv" id="cbTitulo">Menu<span class="sr"> do ${esc(c.nomeCompleto)}</span></h2>
           <p class="cb-regua rv" aria-hidden="true"></p>
-          <p class="cb-lema rv">Exclusivo como você</p>
+          <p class="cb-lema rv">${esc(k.lema || "Exclusivo como você")}</p>
           <p class="cb-intro rv">Gastronomia baiana com sotaque mediterrâneo. Escolha uma parte do menu, filtre pelo que tem no prato ou no copo, ou busque pelo nome.</p>
         </header>
         <span class="cb-ancora" id="cbControles"></span>
@@ -504,8 +505,8 @@
         <footer class="cb-pe">
           <p class="cb-taxas">${(k.rodape || []).map(esc).join('<span aria-hidden="true"> · </span>')}</p>
           <div class="cb-pe-acoes">
-            <a class="ev-folheto cb-folheto" href="${f.pdf}" target="_blank" rel="noopener" data-folheto="${id}"><img src="${f.pasta}/capa-p.webp" alt="" width="40" height="57" loading="lazy"><span><b>Folhear o menu impresso</b><small>${f.paginas} páginas, como na mesa</small></span></a>
-            <a class="cb-pdf" href="${f.pdf}" download="menu-sorriso-baiano-beach-club.pdf">Baixar o PDF</a>
+            <a class="ev-folheto cb-folheto" href="${f.pdf}" target="_blank" rel="noopener" data-folheto="${id}"><img src="${f.pasta}/capa-p.webp${f.v ? `?v=${f.v}` : ""}" alt="" width="40" height="57" loading="lazy"><span><b>Folhear o menu impresso</b><small>${f.paginas} páginas, como na mesa</small></span></a>
+            <a class="cb-pdf" href="${f.pdf}" download="${f.arquivo || "menu-sorriso-baiano.pdf"}">Baixar o PDF</a>
           </div>
         </footer>
       </div>
@@ -536,7 +537,7 @@
     const nome = (it) => { const m = marcas(it), n = esc(it.nome); if (!m) return n; const k = n.lastIndexOf(" "); return `${n.slice(0, k + 1)}<span class="cb-nw">${n.slice(k + 1)}${m}</span>`; };
     const preco = (p) => p == null || Number.isNaN(p) ? "" : `<span class="cb-pr"><small>R$</small>&nbsp;${brl(p)}</span>`;
     const itemHtml = (it) => it.img
-      ? `<li class="cb-drink"><span class="cb-copo"><img src="${k.pasta}/drinks/${it.img}.webp" alt="" loading="lazy" decoding="async"></span><span class="cb-dt"><b class="cb-nome">${nome(it)}</b>${it.desc ? `<span class="cb-desc">${esc(it.desc)}</span>` : ""}${it.selo ? `<span class="cb-selo">${icoTaca}${esc(it.selo)}</span>` : ""}${preco(it.preco)}</span></li>`
+      ? `<li class="cb-drink"><span class="cb-copo"><img src="${k.drinks || `${k.pasta}/drinks`}/${it.img}.webp" alt="" loading="lazy" decoding="async"></span><span class="cb-dt"><b class="cb-nome">${nome(it)}</b>${it.desc ? `<span class="cb-desc">${esc(it.desc)}</span>` : ""}${it.selo ? `<span class="cb-selo">${icoTaca}${esc(it.selo)}</span>` : ""}${preco(it.preco)}</span></li>`
       : `<li class="cb-item"><span class="cb-linha"><b class="cb-nome">${nome(it)}</b><i aria-hidden="true"></i>${preco(it.preco)}</span>${it.desc ? `<span class="cb-desc">${esc(it.desc)}</span>` : ""}</li>`;
     const grupos = (lista) => {
       const m = new Map();

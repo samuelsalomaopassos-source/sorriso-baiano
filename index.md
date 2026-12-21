@@ -16,11 +16,12 @@ Site oficial: [https://gruposorrisobaiano.com.br/](https://gruposorrisobaiano.co
 ### Restaurante Sorriso Baiano
 O primeiro do universo, desde 2013, na Praia de Guaratiba. Cozinha contemporânea com alma baiana e sotaque mediterrâneo: uma varanda entre coqueiros, mesas no jardim e um caminho à beira-mar que leva até o Beach Club. Dendê, coco e peixe fresco encontram azeite, limão-siciliano e técnica italiana.
 Página: [https://gruposorrisobaiano.com.br/#/restaurante](https://gruposorrisobaiano.com.br/#/restaurante)
+Cardápio completo (pratos e drinks): [https://gruposorrisobaiano.com.br/#/restaurante/cardapio](https://gruposorrisobaiano.com.br/#/restaurante/cardapio) · [menu em PDF](https://gruposorrisobaiano.com.br/cardapio/restaurante/menu-restaurante.pdf)
 
 ### Sorriso Baiano Beach Club
 Na areia da Praia de Guaratiba. Deck de madeira, ombrelones de palha, cabanas com cortinas brancas e uma passarela até o mar. De dia, gastronomia e drinks autorais; à noite, o Luau Bahia Mia, confraternizações e o Réveillon.
 Página: [https://gruposorrisobaiano.com.br/#/beach-club](https://gruposorrisobaiano.com.br/#/beach-club)
-Cardápio completo (pratos e drinks): [https://gruposorrisobaiano.com.br/#/beach-club/cardapio](https://gruposorrisobaiano.com.br/#/beach-club/cardapio)
+Cardápio completo (pratos e drinks): [https://gruposorrisobaiano.com.br/#/beach-club/cardapio](https://gruposorrisobaiano.com.br/#/beach-club/cardapio) · [menu em PDF](https://gruposorrisobaiano.com.br/cardapio/beach-club/menu-beach-club.pdf)
 
 ### Sorriso Baiano Café & Bistrô
 No Shopping Guaratiba. De dia, café passado na hora, tapiocas, croissants e waffles. À noite, massas, petiscos e sushis, com o Fettuccine Alfredo finalizado numa peça inteira de Grana Padano.
