@@ -575,12 +575,12 @@ window.SB = {
         "Aproveite nosso espaço reservado e tenha também acesso à festa na praia, com música e queima de fogos para receber 2027 diante do mar.",
       ],
       itens: ["Open food + open bar", "Reservas de mesas e lounges", "Acesso por pulseira", "Banda ao vivo + DJ"],
-      preco: "R$ 650 por pessoa",
+      preco: "R$ 800 por pessoa",
       precoNota: "Até 6 anos: gratuito · de 7 a 12 anos: 50% (R$&nbsp;325) · valores promocionais para grupos a partir de 8 pessoas",
       frase: "Porque a gente até pode voltar a um lugar, mas nunca para um momento.",
       whatsapp: ["5573999314391", "5573998248376"],
       // folder do camarote: páginas em WebP (para ver no site) e o PDF leve (para baixar). Original em ../assets/reveillon-2027/
-      folheto: { titulo: "Réveillon Camarote do Sorriso 2027", pasta: "docs/camarote-2027", paginas: 8, pdf: "docs/camarote-do-sorriso-2027.pdf", chamada: "Cardápio, open bar e valores",
+      folheto: { titulo: "Réveillon Camarote do Sorriso 2027", pasta: "docs/camarote-2027", paginas: 8, pdf: "docs/camarote-do-sorriso-2027.pdf?v=20261223", v: "20261223", chamada: "Cardápio, open bar e valores",
         // o que está escrito em cada página (para quem usa leitor de tela)
         alts: [
           "Capa: Réveillon Camarote do Sorriso 2027. Uma festa exclusiva à beira-mar em Guaratiba. 31 de dezembro, a partir das 21h. Open food, open bar, reservas de mesas e lounges, acesso por pulseira, banda ao vivo e DJ.",
@@ -590,7 +590,7 @@ window.SB = {
           "Menu kids, uma noite especial para os pequenos também: mini coxinha, pizza, bolinha de queijo, batata frita e mini hambúrguer. Prato kids: arroz branco, filé-mignon e batata frita.",
           "Sobremesas: mini churros com doce de leite; bolinho de tapioca com coco e leite condensado; panelinha de brigadeiro.",
           "Open bar: Corona Longneck, Aperol Spritz, gin tônica, gin tropical, água mineral, água de coco, soda artesanal, refrigerante, espumante, vinho branco e vinho tinto. Combos de vodca e whisky vendidos separadamente.",
-          "Seu próximo ano merece começar assim: R$ 650,00 por pessoa. Crianças até 6 anos, gratuito; de 7 a 12 anos, 50% (R$ 325,00). Valores promocionais para grupos a partir de 8 pessoas. 31 de dezembro, a partir das 21h, em Guaratiba. Reservas pelo WhatsApp (73) 99931-4391 e (73) 99824-8376.",
+          "Seu próximo ano merece começar assim: R$ 800,00 por pessoa. Crianças até 6 anos, gratuito; de 7 a 12 anos, 50% (R$ 325,00). Valores promocionais para grupos a partir de 8 pessoas. 31 de dezembro, a partir das 21h, em Guaratiba. Reservas pelo WhatsApp (73) 99931-4391 e (73) 99824-8376.",
         ] },
       cta: "Reservar meu lugar",
     },

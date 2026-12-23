@@ -31,7 +31,7 @@ Página: [https://gruposorrisobaiano.com.br/#/cafe-bistro](https://gruposorrisob
 
 ### Réveillon Camarote do Sorriso 2027
 31 de dezembro de 2026, das 21h às 2h, no Beach Club. Área reservada com acesso por pulseira, open food, open bar, lounges, banda ao vivo e DJ, e acesso à festa na praia com queima de fogos.
-R$ 650 por pessoa. Até 6 anos: gratuito; de 7 a 12 anos: 50% (R$ 325). Valores promocionais para grupos a partir de 8 pessoas.
+R$ 800 por pessoa. Até 6 anos: gratuito; de 7 a 12 anos: 50% (R$ 325). Valores promocionais para grupos a partir de 8 pessoas.
 Reservas pelo WhatsApp: +55 73 99931-4391 ou +55 73 99824-8376.
 Folder em PDF: [https://gruposorrisobaiano.com.br/docs/camarote-do-sorriso-2027.pdf](https://gruposorrisobaiano.com.br/docs/camarote-do-sorriso-2027.pdf)
 
