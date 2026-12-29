@@ -3,6 +3,10 @@
 Site único das três casas do Sorriso Baiano (Praia de Guaratiba, Prado–BA): Restaurante, Beach Club e Café & Bistrô.
 
 - `index.html`, `styles.css`, `app.js` — o site (estático, sem dependências).
+- **Depois de mudar CSS ou JS, rode `node tools/otimiza.mjs`.** A página carrega os `*.min.*`, gerados por ele: minifica, embute no
+  `index.html` o CSS da primeira tela e troca o `?v=` sozinho. Editar sempre os originais, nunca os `.min`.
+- A primeira imagem do mapa (`#mapaChao`, `tarde-960/1200.webp`) e o texto do palco vêm prontos no `index.html`. Ao mudar o mapa,
+  subir o `?v=` dela; ao mudar o texto em `vistaUniverso` (app.js), mudar também no HTML.
 - `data.js` — conteúdo: casas, cardápios, pratos-história, eventos, linha do tempo.
 - `assets/map-*.svg` — mapa isométrico de Guaratiba, gerado por `tools/build-map.mjs` (`node tools/build-map.mjs`).
 - `assets/mapa/*.webp` — o mesmo mapa em imagem, usado em tablet e celular (bem mais leve). Sempre que mudar o mapa, rode depois `python3 tools/rasteriza-mapa.py` ou, no Windows sem Python, `node tools/rasteriza-mapa.mjs` (abra no Chrome ou no Edge o endereço que ele mostra).
@@ -46,7 +50,7 @@ Feito por OFFSET studio.
   Abre em tela cheia.
 - No navegador, o service worker guarda o que a pessoa vê. Aberto pelo ícone, o app guarda também o mapa nas quatro horas
   do dia (lista em `window.SB_OFFLINE`, no app.js), com o aviso "Guardando para usar sem internet".
-- Arquivo com `?v=` fica guardado até o `?v=` mudar. Ao mudar CSS ou JS, suba o `?v=` no index.html; ao mudar o mapa,
+- Arquivo com `?v=` fica guardado até o `?v=` mudar. Ao mudar CSS ou JS, rode `node tools/otimiza.mjs` (troca o `?v=`); ao mudar o mapa,
   suba `V_IMG` e `V_MAPA` no app.js. A página e o resto se atualizam sozinhos na visita seguinte.
 - No servidor local o app fica desligado para não esconder mudanças. Para testar, abra com `?app=1` (e `?app=0` desliga).
 

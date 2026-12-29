@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ASSETS = fileURLToPath(new URL("../assets/", import.meta.url));
 const PORTA = 6292;
-const ARQUIVOS = 8; // 4 horas x 2 tamanhos
+const ARQUIVOS = 10; // 4 horas x 2 tamanhos + a tarde em 1200 e 960 (a primeira imagem da página, no index.html)
 
 const pagina = `<!doctype html><meta charset="utf-8"><title>Mapa em WebP</title><pre id="log">Gerando o mapa em WebP...</pre><script type="module">
 const HORAS = { manha: "map-base-manha.svg", tarde: "map-base.svg", "por-do-sol": "map-base-por.svg", noite: "map-base-noite.svg" };
@@ -31,6 +31,11 @@ for (const [hora, arq] of Object.entries(HORAS)) {
   const g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high";
   g2.drawImage(c, 0, 0, W / 2, H / 2);
   await grava(hora + "-2400.webp", await webp(c2, 0.88));
+  if (hora === "tarde") for (const w of [1200, 960]) {
+    const p = document.createElement("canvas"); p.width = w; p.height = w * H / W;
+    const gp = p.getContext("2d"); gp.imageSmoothingQuality = "high"; gp.drawImage(c2, 0, 0, p.width, p.height);
+    await grava(hora + "-" + w + ".webp", await webp(p, 0.72));
+  }
 }
 log("Pronto. Pode fechar esta aba.");
 </script>`;
@@ -42,7 +47,7 @@ const servidor = createServer((req, res) => {
   const svg = u.pathname.match(/^\/assets\/(map-base(?:-manha|-por|-noite)?\.svg)$/);
   if (req.method === "GET" && svg) { res.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "no-store" }); return res.end(readFileSync(ASSETS + svg[1])); }
   const nome = u.searchParams.get("nome") || "";
-  if (req.method === "POST" && u.pathname === "/grava" && /^(manha|tarde|por-do-sol|noite)-(2400|4800)\.webp$/.test(nome)) {
+  if (req.method === "POST" && u.pathname === "/grava" && /^(manha|tarde|por-do-sol|noite)-(960|1200|2400|4800)\.webp$/.test(nome)) {
     const partes = [];
     req.on("data", (p) => partes.push(p));
     req.on("end", () => {

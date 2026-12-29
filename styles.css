@@ -1,10 +1,13 @@
 /* ============ Universo Sorriso Baiano ============ */
 /* Jost local (variável, 300–800), sem depender do Google Fonts */
 @font-face{font-family:"Jost";src:url(fonts/jost-latin.woff2) format("woff2");font-weight:300 800;font-style:normal;font-display:swap}
+/* reserva com as medidas da Jost: o texto não muda de lugar quando a fonte chega */
+@font-face{font-family:"Jost Reserva";src:local("Arial"),local("Roboto");font-weight:300 500;size-adjust:95.4%;ascent-override:112%;descent-override:40%;line-gap-override:0%}
+@font-face{font-family:"Jost Reserva";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold");font-weight:600 800;size-adjust:91%;ascent-override:117.6%;descent-override:41.8%;line-gap-override:0%}
 :root{
-  --f-display:"Jost","Futura",system-ui,sans-serif;
-  --f-corpo:"Jost","Futura",system-ui,-apple-system,Segoe UI,sans-serif;
-  --f-mao:"Jost","Futura",system-ui,sans-serif;
+  --f-display:"Jost","Jost Reserva","Futura",system-ui,sans-serif;
+  --f-corpo:"Jost","Jost Reserva","Futura",system-ui,-apple-system,Segoe UI,sans-serif;
+  --f-mao:"Jost","Jost Reserva","Futura",system-ui,sans-serif;
   --ease:cubic-bezier(.22,.8,.18,1);
   --ease-voo:cubic-bezier(.65,0,.2,1);
   --raio:18px;
@@ -72,15 +75,16 @@ body[data-hora="noite"] .topo:not(.solido),body[data-hora="por-do-sol"][data-cas
 /* ============ palco / mapa ============ */
 .palco{position:relative;height:100svh;min-height:600px;overflow:hidden;isolation:isolate}
 body:not([data-casa="universo"]) .palco,body[data-pagina] .palco{height:72svh;min-height:520px}
-.ceu{position:absolute;inset:0;z-index:-1;transition:background 1.2s;background:linear-gradient(180deg,#a9d8ec 0%,#d9eff3 55%,#f3ede0 100%)}
+.ceu{position:absolute;inset:0;z-index:-1;container-type:size;transition:background 1.2s;background:linear-gradient(180deg,#a9d8ec 0%,#d9eff3 55%,#f3ede0 100%)}
 body[data-hora="manha"] .ceu{background:linear-gradient(180deg,#bfe0ef 0%,#f8e3c8 62%,#fbefdc 100%)}
 body[data-hora="por-do-sol"] .ceu{background:linear-gradient(180deg,#5b4a86 0%,#d9779a 34%,#f5a66b 62%,#f8d6a3 100%)}
 body[data-hora="noite"] .ceu{background:linear-gradient(180deg,#10224a 0%,#1f3f75 58%,#2f578c 100%)}
-.astro{position:absolute;width:86px;height:86px;border-radius:50%;right:9%;top:16%;transition:all 1.4s var(--ease);
+.astro{position:absolute;width:86px;height:86px;border-radius:50%;right:9%;top:16%;transform-origin:100% 0;transition:transform 1.4s var(--ease),filter 1.4s var(--ease);
   background:radial-gradient(circle at 50% 50%,#fff7d6 0 38%,#ffd977 39% 60%,rgba(255,217,119,0) 61%);filter:drop-shadow(0 0 30px #ffe39a)}
-body[data-hora="manha"] .astro{top:30%;right:22%}
-body[data-hora="por-do-sol"] .astro{top:52%;right:4%;background:radial-gradient(circle,#fff1c9 0 36%,#ff9d5c 37% 60%,rgba(255,157,92,0) 61%);filter:drop-shadow(0 0 40px #ff9d5c)}
-body[data-hora="noite"] .astro{top:19%;right:30%;width:64px;height:64px;background:radial-gradient(circle at 38% 40%,#fbf7ea 0 52%,rgba(251,247,234,0) 53%),radial-gradient(circle at 62% 38%,#d9d5c5 0 8%,transparent 9%);filter:drop-shadow(0 0 26px rgba(230,238,255,.75))}
+/* o sol e a lua andam por transform (cqw/cqh = % do céu): mudar top/right contava como troca de layout */
+body[data-hora="manha"] .astro{transform:translate(-13cqw,14cqh)}
+body[data-hora="por-do-sol"] .astro{transform:translate(5cqw,36cqh);background:radial-gradient(circle,#fff1c9 0 36%,#ff9d5c 37% 60%,rgba(255,157,92,0) 61%);filter:drop-shadow(0 0 40px #ff9d5c)}
+body[data-hora="noite"] .astro{transform:translate(-21cqw,3cqh) scale(.744);background:radial-gradient(circle at 38% 40%,#fbf7ea 0 52%,rgba(251,247,234,0) 53%),radial-gradient(circle at 62% 38%,#d9d5c5 0 8%,transparent 9%);filter:drop-shadow(0 0 35px rgba(230,238,255,.75))}
 .estrelas{position:absolute;inset:0;opacity:0;transition:opacity 1.5s;
   background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fff,transparent),radial-gradient(1.2px 1.2px at 46% 22%,#fff,transparent),radial-gradient(1px 1px at 62% 12%,#fff,transparent),radial-gradient(1.6px 1.6px at 78% 26%,#fff,transparent),radial-gradient(1px 1px at 90% 6%,#fff,transparent),radial-gradient(1px 1px at 8% 40%,#fff,transparent),radial-gradient(1.2px 1.2px at 36% 36%,#fff,transparent),radial-gradient(1px 1px at 70% 40%,#fff,transparent),radial-gradient(1px 1px at 54% 4%,#fff,transparent)}
 body[data-hora="noite"] .estrelas{opacity:.85;animation:pisca 5s ease-in-out infinite alternate}
@@ -99,6 +103,11 @@ body[data-hora="por-do-sol"] .nuvem{background:#ffd9c2;opacity:.6}
 .mapa{position:absolute;left:0;top:0;width:1600px;aspect-ratio:1600/1100;transform-origin:0 0;will-change:transform;
   transition:transform 1.25s var(--ease-voo)}
 .mapa.sem-anim{transition:none}
+/* primeira imagem do mapa, antes do JS: mesmas contas do enquadra() no app.js para a home */
+.mapa-chao{--mw:min(102vw,(100svh - var(--topo))*1.774);position:absolute;max-width:none;width:var(--mw);height:calc(var(--mw)*.6875);left:calc(50vw - var(--mw)*.5);top:calc((100svh - var(--topo))*.42 - var(--mw)*.34375);pointer-events:none}
+body:not([data-casa="universo"]) .mapa-chao,body[data-pagina] .mapa-chao{display:none}
+@media (min-aspect-ratio:11/10){.mapa-chao{--mw:min(95.9vw,(100svh - var(--topo))*1.667);left:calc(60vw - var(--mw)*.5);top:calc((100svh - var(--topo))*.45 - var(--mw)*.34375)}}
+@media (max-width:760px){.mapa-chao{--mw:130vw;left:-17.6vw;top:-.7vw}}
 .mapa.voando .wave,.mapa.voando .pino,.mapa.voando #whale *{animation-play-state:paused}
 .mapa-base,.mapa-luzes,.mapa-anim{position:absolute;inset:0}
 .mapa-base svg,.mapa-luzes svg,.mapa-anim svg{width:100%;height:100%}
@@ -362,7 +371,8 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
 .offset-assina:hover .oa-frase,.offset-assina:focus-visible .oa-frase,.offset-assina.foco .oa-frase{opacity:1;clip-path:inset(0 0 0 0)}
 @keyframes oa-abertura{0%{stroke-width:14}35%{stroke-width:19}70%{stroke-width:12.5}100%{stroke-width:14}}
 @media (max-width:760px){.rodape-fim{flex-direction:column;align-items:flex-start;gap:26px}.offset-assina .oa-frase{right:auto;left:0;clip-path:inset(0 100% 0 0)}}
-@media (prefers-reduced-motion:reduce){.offset-assina .oa-ponto,.offset-assina .oa-frase{transition:none}.offset-assina .oa-anel{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+  .palco,.mapa-janela,.titulo-palco{transition:none!important} /* a altura não pode "transicionar": o mapa é enquadrado por ela */.offset-assina .oa-ponto,.offset-assina .oa-frase{transition:none}.offset-assina .oa-anel{animation:none!important}}
 
 /* ============ folha de reserva ============ */
 .folha{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
@@ -556,6 +566,9 @@ body[data-casa="cafe-bistro"] .rodape{background:#2a1210}
   :root{--topo:60px}
   .menu{display:none}
   .btn-reservar{margin-left:auto}
+  /* altura do mapa no celular: fica no CSS (e não no JS) para o texto não pular ao carregar */
+  body{--mh:88vw}
+  body:not([data-casa="universo"]){--mh:80vw}
   .palco{height:auto;min-height:0;display:flex;flex-direction:column}
   body:not([data-casa="universo"]) .palco,body[data-pagina] .palco{height:auto;min-height:0}
   .mapa-janela{position:relative;inset:auto;height:var(--mh,62vw);margin-top:var(--topo);overflow:hidden}
@@ -709,13 +722,13 @@ html.intro-on body{overflow:hidden}
 .intro-palavra{display:block;overflow:hidden;padding:2px 0 6px}
 .intro-palavra-img{display:block;width:min(84vw,600px);aspect-ratio:1600/163;margin:0 auto;transform:translateY(110%);animation:introLetra .9s 1.55s cubic-bezier(.22,1,.36,1) forwards;
   background:linear-gradient(100deg,#c46b05 0%,#fdba36 30%,#ffe7ad 48%,#fdba36 62%,#c46b05 100%);background-size:220% 100%;
-  -webkit-mask:url(assets/marca/marca-palavra.png) center/contain no-repeat;mask:url(assets/marca/marca-palavra.png) center/contain no-repeat}
+  -webkit-mask:url(assets/marca/marca-palavra.webp) center/contain no-repeat;mask:url(assets/marca/marca-palavra.webp) center/contain no-repeat}
 .intro.brilha .intro-palavra-img{animation:introLetra .9s 1.55s cubic-bezier(.22,1,.36,1) forwards,introReflexo 1.6s ease forwards}
 @keyframes introReflexo{from{background-position:100% 0}to{background-position:0 0}}
-.intro-casas{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font:500 clamp(10px,1.4vw,12px)/1 var(--f-corpo,"Jost",sans-serif);letter-spacing:.3em;text-transform:uppercase;color:rgba(251,240,224,.78);opacity:0;animation:introSome .8s 2s ease forwards}
+.intro-casas{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font:500 clamp(10px,1.4vw,12px)/1 var(--f-corpo,"Jost","Jost Reserva",sans-serif);letter-spacing:.3em;text-transform:uppercase;color:rgba(251,240,224,.78);opacity:0;animation:introSome .8s 2s ease forwards}
 .intro-casas i{display:inline-flex;gap:3px}
 .intro-casas i::before{content:"";width:5px;height:5px;border-radius:50%;background:#fdba36;box-shadow:8px 0 0 #fdba36,16px 0 0 #fdba36;margin-right:16px}
-.intro-status{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));margin:0;text-align:center;font:500 12px/1 var(--f-corpo,"Jost",sans-serif);letter-spacing:.24em;text-transform:uppercase;color:rgba(251,240,224,.75)}
+.intro-status{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));margin:0;text-align:center;font:500 12px/1 var(--f-corpo,"Jost","Jost Reserva",sans-serif);letter-spacing:.24em;text-transform:uppercase;color:rgba(251,240,224,.75)}
 .intro-status b{font-weight:600;color:#fdba36;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.2em;text-align:left;letter-spacing:.08em}
 .intro.sai{pointer-events:none}
 .intro.sai .intro-metade.cima{transform:translateY(-100%)}

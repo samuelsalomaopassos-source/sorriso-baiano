@@ -101,7 +101,7 @@
     ...Object.keys(VARIANTE).flatMap((h) => LEVE ? [`assets/mapa/${h}-2400.webp?v=${V_IMG}`, `assets/mapa/${h}-4800.webp?v=${V_IMG}`] : [`assets/${VARIANTE[h]}?v=${V_MAPA}`])];
   // nível de detalhe: a imagem de 4800 px só entra quando o zoom realmente pede (economiza memória no aparelho)
   function detalhe() {
-    if (!LEVE) return;
+    if (!LEVE || !META) return; // antes do enquadramento a escala ainda é 1 e a imagem de 4800 px vinha à toa
     const cam = $("#mapaBase").lastElementChild;
     if (!cam || cam.dataset.hi || 1600 * camera.s * (devicePixelRatio || 1) < 2400 * 1.15) return;
     // durante o voo da câmera não decodifica nada pesado: espera pousar
@@ -135,6 +135,7 @@
       fetch(`assets/map-lights.svg?v=${V_MAPA}`).then((r) => r.text()),
       fetch(`assets/map-meta.json?v=${V_MAPA}`).then((r) => r.json()),
     ]);
+    setTimeout(() => $("#mapaChao")?.remove(), 1500); // fica por baixo, no mesmo enquadramento, até o quadro ser apresentado
     $("#mapaAnim").innerHTML = anim;
     $("#mapaLuzes").innerHTML = luzes;
     META = meta;
@@ -153,8 +154,10 @@
       w.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fala(); } });
     }
     enquadra(rota().casa, true);
-    // deixa as outras horas do dia prontas (no toque, só a versão leve de cada uma)
-    setTimeout(() => Object.keys(VARIANTE).forEach(LEVE ? imgDaHora : svgDaHora), 2500);
+    // deixa as outras horas do dia prontas no primeiro gesto da pessoa (no toque, só a versão leve de cada uma)
+    const gestos = ["pointerdown", "pointermove", "scroll", "keydown"];
+    const apronta = () => { gestos.forEach((g) => removeEventListener(g, apronta)); Object.keys(VARIANTE).forEach(LEVE ? imgDaHora : svgDaHora); };
+    gestos.forEach((g) => addEventListener(g, apronta, { passive: true }));
   }
 
   function enquadra(casa, imediato = false) {
@@ -297,14 +300,12 @@
   // Antes isso reenquadrava o mapa (e o redesenhava) a cada rolagem; agora só reenquadra se a janela do mapa mudou.
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
-    ajustaAlturaMovel();
     const t = janela.clientWidth + "x" + janela.clientHeight;
     if (t === tamMapa) return;
     tamMapa = t; enquadra(rota().casa, true);
   }, 120); });
   // animações do céu e do mapa param quando o mapa sai da tela (economiza bateria e deixa a rolagem leve)
   if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => document.body.classList.toggle("palco-fora", !e.isIntersecting)).observe($("#palco"));
-  function ajustaAlturaMovel() { document.documentElement.style.setProperty("--mh", movel() ? Math.round(innerWidth * (rota().casa === "universo" ? 0.88 : 0.8)) + "px" : "62vw"); }
 
   /* ---------- reservas ---------- */
   function linkReserva(id, ctx = "", numero = "") {
@@ -676,8 +677,9 @@
   const icoBaixar = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
   const icoWa = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>`;
 
-  function vistaUniverso() {
-    $("#palcoTexto").innerHTML = `
+  function vistaUniverso(primeira) {
+    // na primeira abertura o texto já está no index.html, igual a este (se mudar aqui, mudar lá)
+    if (!primeira) $("#palcoTexto").innerHTML = `
       <p class="sobretitulo">${D.marca.lugar}</p>
       <h1 class="titulo-palco">Três casas.<br><em>Um só sorriso.</em></h1>
       <p class="lead">${D.marca.essencia} — do café da manhã ao luau, à beira-mar de Guaratiba.</p>
@@ -1133,22 +1135,26 @@
     const { casa, ancora, pagina, sub, fixa } = rota();
     if (ancora && atual && (!fixa || casa === atual)) { const el = document.getElementById(ancora); if (el) el.scrollIntoView({ behavior: reduz ? "auto" : "smooth" }); return; }
     const chave = pagina ? pagina + (sub ? "/" + sub : "") : casa;
-    const mudou = chave !== atual;
+    const mudou = chave !== atual, primeira = atual === null;
     atual = chave;
     document.body.dataset.casa = casa;
     if (pagina) document.body.dataset.pagina = pagina; else delete document.body.dataset.pagina;
     $("#topo").classList.remove("aberto");
     $("#marcaSub").textContent = pagina === "eventos" ? "eventos" : pagina === "fotos" ? "fotos" : casa === "universo" ? "universo" : D.casas[casa].nome.toLowerCase();
     $$(".menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.link === (pagina || casa)));
-    $$(".baiana").forEach((b) => { b.classList.remove("troca"); void b.getBoundingClientRect(); b.classList.add("troca"); });
+    if (!primeira) {
+      const bs = $$(".baiana");
+      bs.forEach((b) => b.classList.remove("troca"));
+      void document.body.offsetWidth;
+      bs.forEach((b) => b.classList.add("troca"));
+    }
     document.title = pagina === "eventos" ? "Evento exclusivo · Sorriso Baiano · Guaratiba, Prado–BA"
       : pagina === "fotos" ? "Fotos dos eventos · Sorriso Baiano · Guaratiba, Prado–BA"
       : casa === "universo" ? "Sorriso Baiano · Restaurante, Beach Club e Café & Bistrô em Guaratiba, Prado–BA" : `${D.casas[casa].nomeCompleto} · Guaratiba, Prado–BA`;
     if (pagina === "eventos") vistaEventos(); else if (pagina === "fotos") vistaFotos(sub);
-    else if (casa === "universo") vistaUniverso(); else vistaCasa(casa);
+    else if (casa === "universo") vistaUniverso(primeira); else vistaCasa(casa);
     barra(pagina || casa);
     atualizaSetas(casa);
-    ajustaAlturaMovel();
     if (mudou) { scrollTo({ top: 0, behavior: reduz ? "auto" : "smooth" }); setTimeout(() => enquadra(casa), 30); }
     revela();
     if (ancora) setTimeout(() => document.getElementById(ancora)?.scrollIntoView(), 60);
@@ -1208,7 +1214,13 @@
   rodape();
   console.log("%c OFFSET %c studio %c Fora do padrão, dentro do foco. · offsetstudio.com.br", "background:#0b0b0c;color:#e8e2d6;font-weight:800;padding:4px 2px 4px 8px;border-radius:4px 0 0 4px", "background:#0b0b0c;color:#a7a5a0;font-weight:300;letter-spacing:.2em;padding:4px 8px 4px 0;border-radius:0 4px 4px 0", "color:#a7a5a0");
   addEventListener("hashchange", navega);
-  Promise.all([carregaPlanilha(), carregaGalerias()]).then(() => {
+  // deixa o primeiro mapa (o da página) aparecer antes do trabalho pesado; no máximo 1,2 s de espera
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const quadros = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  const chao = $("#mapaChao");
+  const pintou = Promise.race([(chao ? chao.decode().catch(() => {}) : Promise.resolve()).then(quadros), espera(1200)]);
+  // SB_CSS (intro.js): o CSS completo chegou; antes dele só existe o crítico, embutido na página
+  Promise.all([window.SB_CSS, pintou, carregaPlanilha(), carregaGalerias()]).then(() => {
     navega(); solido();
     carregaMapa().catch((e) => console.warn(e)).finally(() => dispatchEvent(new Event("sb:mapa")));
   });

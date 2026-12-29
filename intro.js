@@ -5,6 +5,16 @@
 (function () {
   "use strict";
   var raiz = document.documentElement, intro = document.getElementById("intro");
+  // O CSS completo vem sem travar a primeira pintura (media="print"); quando chega, passa a valer. O app.js espera por ele.
+  window.SB_CSS = new Promise(function (ok) {
+    var l = document.querySelector("link[data-css]");
+    if (!l) return ok();
+    function liga() { l.media = "all"; ok(); }
+    if (l.sheet) return liga();
+    l.addEventListener("load", liga, { once: true });
+    l.addEventListener("error", liga, { once: true });
+    setTimeout(liga, 6000);
+  });
   if (!intro) return;
   // As duas baianas (base e colorida) moram aqui, e não no HTML, para a página ficar leve para buscadores e agentes.
   var wrapB = document.getElementById("introBaiana");
